@@ -249,7 +249,7 @@ Check: `EN_SRC` has exactly three feeds (D_IGN, Q_HOLD, JP_HOLD) and one load (R
 This is the BOM for ordering. It was read live from the JLCPCB parts library on 2026-11-14 and re-checked the same day (second pass: JLCPCB and LCSC APIs for every LCSC number, DigiKey Canada pages for the rest); prices are in USD at the quantity for 5 boards. Library type: **B** Basic and **PE** Preferred Extended carry no feeder fee on JLCPCB Economic PCBA, while **E** Extended carries US$3.07 per part type per order (JLCPCB assembly price page, updated 2026-10-22). "Fit" says who solders the part:
 - **fab:** JLCPCB fits it.
 - **hand:** the owner hand-solders it. Order these from LCSC with the JLCPCB order so they ship together. LCSC minimum quantities apply (for example 100 for 0603 resistors).
-- **DK:** the owner hand-solders it. Order these from DigiKey Canada, because they are out of stock at LCSC or are through-hole parts better bought in CAD.
+- **DK:** the owner hand-solders it. Order these from DigiKey Canada, because they are out of stock at LCSC or are through-hole parts better bought in CAD. From 2026-11-30 this also covers the SMT parts first planned for LCSC: they were bought in the same DigiKey order, some as different parts of the same kind (DigiKey table below).
 - **Mouser:** the owner hand-solders it. Order it from Mouser Canada, because neither LCSC nor DigiKey Canada stocks it in small quantities.
 
 Rule: the fab fits every B and PE part plus the four fine-pitch or thermal-pad IC types; every other E part is hand-soldered. Moving one more E type to the fab costs about C$0.85 per board at a batch of 5.
@@ -282,33 +282,39 @@ Rule: the fab fits every B and PE part plus the four fine-pitch or thermal-pad I
 | UNI-ROYAL 1 kΩ | R_LG, R_LR | 2 | C21190 | B | 0.002 | | |
 | UNI-ROYAL 560 kΩ | R_VB1, R_VC1 | 2 | C23203 | PE | 0.002 | | |
 
-### Hand-soldered, from LCSC
+### Hand-soldered, from LCSC: connectors (not ordered; owner's stock used, 2026-11-30)
+
+The terminal blocks and the XIAO socket headers were not ordered: the owner fits ones already on hand, whose make is not recorded. The parts below are what the design calls for. A terminal block on hand needs a 5.0 mm pitch (5.08 mm also fits the 1.3 mm holes) and a −40 °C rating; the KF301 is rated only to −30 °C and the XY301V carries no rating.
+
+The SMT parts that were in this table (Q_OUT, D_TVS, L1, the shunts, the Zeners, the BAT46Ws, the green LED and the three exact-value resistors) were bought from DigiKey Canada on 2026-11-30 and are in the DigiKey table below. The LCSC numbers they had are in git history.
 
 | Part | Designators | Qty | LCSC | USD each | Temp | Note |
 |---|---|---|---|---|---|---|
-| Diodes DMP4015SK3-13 | Q_OUT | 1 | C513222 | 1.211 | −55 to 150 | TO-252 |
-| Diodes SMCJ18CA-13-F | D_TVS | 1 | C135149 | 0.280 | −55 to 150 | the part in `datasheets/smcj.txt` (that extract is the non-Q datasheet). **Low stock: 62 at LCSC (2026-11-14); order early.** The automotive SMCJ18CAQ-13-F (C1975830, US$1.28, 20 in stock) has the same footprint; either will do. Liown SMCJ18CA (C2925539, US$0.15, 1,105 in stock) is a possible third choice; its temperature rating and clamp voltage are not checked **[TBC]** |
-| Bourns SRP6540-8R2M | L1 | 1 | **C2041807** | 1.605 | −55 to 125 **[DS SRP6540]** | **Low stock: 58 at LCSC (2026-11-14).** Fallback: DigiKey Canada SRP6540-8R2MCT-ND, C$1.84 (1,506 in stock). The Flux part carries C1329351, which is the 4.7 µH SRP6540-4R7M |
-| RALEC LR2512-22R005F4, 5 mΩ 1 % 2 W | R_SNS_IN, R_SNS_OUT | 2 | C108931 | 0.127 | −55 to 170 | 2512 |
-| CJ BZT52C12 | D_ZH, D_ZO | 2 | C43491 | 0.021 | −55 to 150 | no Basic BZT52C12 exists |
-| Diodes BAT46W-7-F | D_IGN, D_OEN | 2 | C83152 | 0.129 | −55 to 125 | the part in `datasheets/bat46w.txt`; no Basic Schottky ≥ 100 V exists |
-| KENTO KT-0603YG, yellow-green | D_GRN | 1 | C2289 | 0.011 | −40 to 85 | 2.0–2.2 V. No Basic 0603 green exists; the KT-0603G (C12624) is 3.1 V |
-| RALEC RTT038873FTP, 887 kΩ | R_EN1 | 1 | C103858 | ~0.002 | | sets the low-voltage cutoff; keep the exact value |
-| UNI-ROYAL 102 kΩ | R_EN2 | 1 | C22858 | ~0.002 | | as above |
-| UNI-ROYAL 24.9 kΩ | R_FBB | 1 | C25962 | ~0.002 | | sets 5.0 V; the nearest Basic value (24 kΩ) would give 5.17 V |
 | Phoenix Contact MKDS 1,5/2 (1715022), 2-way, 5.0 mm | J_CAR, J_SLA | 2 | C3817933 | 0.424 | −40 to 105 (family) | 15 A. The 2-way listing leaves the temperature blank; the 3-way states it. Replaces the XY301V, which has no temperature rating. Same 5.0 mm pitch as the placed footprint; check the hole size at layout. Moved from DigiKey (C$1.72) on 2026-11-14 |
 | Phoenix Contact MKDS 1,5/3 (1715035), 3-way, 5.0 mm | J_TEMP | 1 | C6787349 | 0.667 | −40 to 105 | replaces the KF301 placeholder footprint's part (−30 °C). Moved from DigiKey (C$2.54) on 2026-11-14 |
 | HCTL PM254-1-07-Z-8.5, 1×7 female header, 2.54 mm, 8.5 mm tall | J_XIAO socket | 2 | C2897370 | 0.145 | −40 to 105 | LCSC minimum 6. Moved from the DigiKey table on 2026-11-14 |
 
-### Hand-soldered, from DigiKey Canada (through-hole, plus F_CHG)
+### Hand-soldered, from DigiKey Canada (ordered 2026-11-30)
+
+Ordered by the owner on 2026-11-30: C$167.25, plus GST C$8.36, C$175.61 in all, with no shipping charge. Qty is per board; "bought" is for the batch of 5, spares included. Spares were bought where a part is likely to fail in service or is hard to hand-solder. Prices are CAD each at the quantity bought.
 
 | Part | Designators | Qty | Note |
 |---|---|---|---|
-| Keystone 3557-2 | F_IN, F_BAT, F_OUT | 3 | 30 A, −50 to 145 °C **[DS Keystone 3557]**. DigiKey 36-3557-2-ND, C$1.566 at 10+. LCSC C352820 has none in stock (2026-11-14) |
-| Schurter UMT 250, 1.6 A time-lag (3403.0168.11) | F_CHG | 1 | DigiKey 486-1249-ND, C$2.356 at 5+ (250 V AC, 125 V DC). Out of stock at LCSC. The LCSC alternative, SETsafe SCT1032T1.6A250V (C19712561), has no DC rating stated, so it is not used |
-| Same Sky PJ-063AH | J_12V | 1 | −25 °C, the accepted exception. DigiKey CP-063AH-ND, C$2.42 (LCSC C22434582: 42 in stock, US$2.76) |
-| Würth 61400416021 | J_USBA | 1 | −40 to 105 °C. DigiKey 732-2106-ND, C$1.49 |
-| Seeed XIAO ESP32-C6 | J_XIAO | 1 | Seeed 113991254, C$8.52 at DigiKey Canada (427 in stock, 2026-11-14). Seeed's own Amazon or AliExpress store is fine if cheaper |
+| Diodes DMP4015SK3-13 | Q_OUT | 1 | TO-252, −55 to 150 °C. DigiKey DMP4015SK3-13DICT-ND, C$1.707; 10 bought: it takes whatever is plugged into the 12 V output, and its tab on thermal vias is the hardest part to hand-solder (hot air or preheat) |
+| Diodes SMCJ18CA-13-F | D_TVS | 1 | −55 to 150 °C, the part in `datasheets/smcj.txt`. DigiKey SMCJ18CA-FDICT-ND, C$1.331; 10 bought: a TVS that is overstressed fails short and opens F_IN |
+| Bourns SRP6540-8R2M | L1 | 1 | −55 to 125 °C **[DS SRP6540]**. DigiKey SRP6540-8R2MCT-ND, C$1.84; 5 bought. Its pads are mostly under the body: tin them first or use hot air |
+| Bourns CRF2512-FZ-R005ELF, 5 mΩ 1 % 2 W 2512 | R_SNS_IN, R_SNS_OUT | 2 | replaces the RALEC LR2512-22R005F4. Metal-alloy plate, AEC-Q200, −55 to 170 °C, ±50 ppm/°C, 2 W at 70 °C; terminations 0.95 ± 0.30 mm, which sit on the 2512 footprint's pads (1.225 mm, inner edges 4.7 mm apart) at every tolerance **[DS Bourns CRF, Electrical and Environmental Characteristics, Product Dimensions]**. Bourns's recommended land (2.1 × 4.0 mm pads, 4.1 mm gap) is larger and not needed. DigiKey CRF2512-FZ-R005ELFCT-ND, C$0.534; 10 bought |
+| onsemi MMSZ5242BT1G, 12 V Zener, SOD-123 | D_ZH, D_ZO | 2 | replaces the CJ BZT52C12; the schematic value stays BZT52C12 so the board matches. 11.40–12.60 V at 20 mA, leakage ≤ 1 µA at 9.1 V, 500 mW, −55 to 150 °C, pin 1 cathode **[DS MMSZ52xx, electrical characteristics table]**. As a gate clamp its leakage only trims the gate drive slightly. DigiKey MMSZ5242BT1GOSCT-ND, C$0.151; 15 bought |
+| MCC BAT46W-TP, SOD-123 | D_IGN, D_OEN | 2 | replaces the Diodes BAT46W-7-F, with the ratings `architecture.md` uses: 100 V, 0.25 V max at 0.1 mA, leakage ≤ 0.8 µA at 10 V, −55 to 125 °C **[DS MCC BAT46W, maximum ratings and electrical characteristics]**. DigiKey BAT46W-TPMSCT-ND, C$0.263; 15 bought |
+| Kingbright APT1608SGC, green, 0603 | D_GRN | 1 | replaces the KENTO KT-0603YG. GaP, 568 nm, 2.2 V typ at 20 mA, 12 mcd typ at 20 mA, −40 to 85 °C, pin 1 cathode **[DS Kingbright APT1608SGC]**; dim at its 1.2 mA, as planned. MSL 3. DigiKey 754-1121-1-ND, C$0.217; 10 bought |
+| Yageo RC0603FR-07887KL, 887 kΩ 1 % | R_EN1 | 1 | sets the low-voltage cutoff; keep the exact value. DigiKey 311-887KHRCT-ND, C$0.044; 10 bought |
+| Yageo RC0603FR-07102KL, 102 kΩ 1 % | R_EN2 | 1 | as above. DigiKey 311-102KHRCT-ND, C$0.044; 10 bought |
+| Yageo RC0603FR-0724K9L, 24.9 kΩ 1 % | R_FBB | 1 | sets 5.0 V; the nearest Basic value (24 kΩ) would give 5.17 V. DigiKey 311-24.9KHRCT-ND, C$0.044; 10 bought |
+| Keystone 3557-2 | F_IN, F_BAT, F_OUT | 3 | 30 A, −50 to 145 °C **[DS Keystone 3557]**. DigiKey 36-3557-2-ND, C$1.566; 15 bought. LCSC C352820 had none in stock (2026-11-14) |
+| Schurter UMT 250, 1.6 A time-lag (3403.0168.11) | F_CHG | 1 | DigiKey 486-1249-ND (250 V AC, 125 V DC), C$2.173; 10 bought: it opens on a reversed battery or one near 0 V, and it is soldered, not plugged. Out of stock at LCSC; the LCSC alternative, SETsafe SCT1032T1.6A250V (C19712561), has no DC rating stated, so it is not used |
+| Same Sky PJ-063AH | J_12V | 1 | −25 °C, the accepted exception. DigiKey CP-063AH-ND, C$2.57; 5 bought |
+| Würth 61400416021 | J_USBA | 1 | −40 to 105 °C. DigiKey 732-2106-ND, C$1.49; 5 bought |
+| Seeed XIAO ESP32-C6 | J_XIAO | 1 | Seeed 113991254. On 2026-11-30 DigiKey Canada had the single board out of stock, so 2 × the 3-pack 102010574 were bought (1597-102010574-ND, C$23.55 per pack, no headers): 6 boards, 5 plus one for the bench |
 
 ### Common parts, any source
 

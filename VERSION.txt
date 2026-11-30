@@ -1,4 +1,7 @@
-0.9.0
+0.9.1
+
+## 0.9.1
+- Hand-soldered parts ordered from DigiKey Canada (2026-11-30, C$175.61 with GST): `netlist.md` moves the SMT parts first planned for LCSC into the DigiKey table, with the parts bought (Bourns CRF2512 shunts, onsemi MMSZ5242B Zeners, MCC BAT46W, Kingbright APT1608SGC, Yageo resistors), DigiKey numbers, prices and spares. Terminal blocks and XIAO headers come from the owner's stock. Schematic regenerated: those 13 parts now carry `Fit` = `DK` and the new MPNs (ERC clean, netlist matches). The board's fields update with "Update PCB from Schematic". Datasheet extracts added for the four new parts; `plan.md` status and the board photo `pcb.jpg`
 
 ## 0.9.0
 - JLCPCB export (2026-11-14): `kicad/gen/fab_jlc.py` writes `kicad/out/jlcpcb/` from the schematic and the board: `powerpack-gerbers.zip` (nine layers, drill files in mm, PTH and NPTH separate), `powerpack-bom.csv` (the 52 symbols with `Fit` = `fab`, 23 lines, one per LCSC number) and `powerpack-cpl.csv` (those designators, mm). Runs with the Linux or the Windows `kicad-cli`. Rotations are KiCad's until JLCPCB's preview is checked (`ROT_OFFSET`). Checked before export: ERC clean, netlist matches `netlist.md`, DRC 0 errors, 0 unconnected, 0 parity (13 known silk-edge warnings)

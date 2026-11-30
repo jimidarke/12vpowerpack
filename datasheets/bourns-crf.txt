@@ -1,0 +1,490 @@
+                                                                                                                                                                                               F
+                                                                                                                                                                                          NT EN
+                                                                                                                                                                                        IA O G
+                                                                                                                                                                                      PL L
+                                                                                                                                                                                     M *H A
+                                                                                                                                                                                   CO *
+                                                                                                                                                                                  C NT,
+                                                                  Features                                                   Applications
+
+
+
+
+                                                                                                                                                                               A E IA
+                                                                                                                                                                             & PL
+                                                                                                                                                                                 M
+                                AUTOMOTIVE
+
+
+
+
+                                                                                                                                                                              CO
+                NT
+                                       G R A DE                   n Resistance value as low as 0.0003 ohm                    n Power supplies
+
+
+               IA
+
+
+
+
+                                                                                                                                                                           S
+        CO nd
+
+
+
+
+                                                                                                                                                                          oH
+            PL
+      00 a
+
+
+
+
+                                                                                                                                                                      *R
+          M
+                  R02
+    Q2 HS
+                                                                  n High power density                                       n Stepper motor drives
+  C- *Ro
+
+
+
+
+                     5
+                                                                  n Inductance less than 5 nH                                n Input amplifiers
+ AE
+
+
+
+
+                                                                  n Low thermal EMF: <3 µV/°C (0805~2010);
+**
+
+
+
+
+                                                                                              <40 µV/°C (2512)
+                                                                  n RoHS compliant*
+                                                                  n AEC-Q200 compliant
+
+                                                                  CRF Series - High Power Current Sense Chip Resistor
+
+   Electrical Characteristics                                                                                                           Additional Information
+                                                                                                                              Click these links for more information:
+                    Power
+                                     Resistance                                                                Max.
+                    Rating                                                                Insulation
+    Model                              Range                 TCR         Tolerance                            Working
+                    @70 ℃                                                                 Resistance
+                                        (Ω)                                                                   Voltage
+                     (W)
+  CRF0805             0.5          0.001~0.025                                                                                 PRODUCT TECHNICAL INVENTORY                SAMPLES    CONTACT
+                                                                                                                               SELECTOR LIBRARY
+                      1.5          0.0005~0.001
+  CRF1206
+                       1            0.002~0.050
+                      1.5           0.002~0.050                                                                                         Construction
+                                                             ±50            ±1 %
+  CRF2010                                                                                   >100 MΩ           V = √(PxR)
+                       2            0.001~0.005             ppm°C           ±5 %                                                                               Overcoat
+                       1            0.011~0.050                                                                                             Ni / Sn
+                                                                                                                                            Plating
+  CRF2512              2            0.001~0.010
+                       3          0.0003~0.00075
+                                                                                                                                                                          Metal Alloy Plate
+
+   Environmental Characteristics                                                                                                      Current Rating Thermal Derating
+
+Operating Temperature                                                                         -55 °C to +170 °C
+                                                                                                                               Power Ratio (%)
+                                                                                                                                                 100
+Storage Conditions
+
+      Temperature                                                                               +5 °C to +35 °C
+
+      Humidity                                                                                   40 % to 75 %                                      -55          70                  170
+                                                                                                                                                          Ambient Temperature (°C)
+Moisture Sensitivity Level                                                                                1
+
+ESD Classification (per AEC-Q200-2, HBM)                                                                 1B                            How to Order
+
+                                                                                                                                                         CRF 0805 - F Z - R020 E LF
+                                                                                                                              Model
+                                                                                                                                  (CRF = Precision
+                                                                                                                                  Chip Resistor)
+                                                                                                                              Size
+                                                                                                                                  0805 = 0805 (2012)
+                                                                                                                                  1206 = 1206 (3216)
+                                                                                                                                  2010 = 2010 (5025)
+                                                                                                                                  2512 = 2512 (6432)
+                                                                                                                              Resistance Tolerance
+                                                                                                                                  • F = ±1 %
+Asia-Pacific: Tel: +886-2 2562-4117 • Email: asiacus@bourns.com                                                                   • J = ±5 %
+                                                                                                                              TCR (PPM/°C)
+Europe: Tel: +36 88 885 877 • Email: eurocus@bourns.com                                                                          • Z = ±50 ppm/°C
+Mexico: Tel: +52 614 478 0400 • Email: mexicus@bourns.com                                                                     Resistance Value Code
+The Americas: Tel: +1-951 781-5500 • Email: americus@bourns.com                                                               (See Resistance Value Table)
+                                                                                                                                  • 0.001 to 0.050 Ω: “R” Represents
+www.bourns.com                                                                                                                      Decimal Point in Ω
+                                                                                                                                    (Example: R005 = 0.005 Ω)
+                                                                                                                                  • 0.0003 to 0.00075 Ω: “L” Represents
+                                                                                                                                    Decimal Point in mΩ
+                                                                                                                                    (Example: L500 = 0.0005 Ω)
+                                                                                                                              Packaging
+                                                                                                                                  • E = 5,000 pcs./180 mm (7-inch) reel
+           CALIFORNIA WARNING: Can expose you to lead, a carcinogen and reproductive toxicant.                                       (CRF0805 & CRF1206)
+            See www.P65Warnings.ca.gov                                                                                               or 4,000 pcs./180 mm (7-inch) reel
+*RoHS Directive 2015/863, Mar 31, 2015 and Annex.                                                                                    (CRF2010 & CRF2512)
+Specifications are subject to change without notice.                                                                          Termination
+Users should verify actual device performance in their specific applications.                                                     • LF = Tin-plated (RoHS compliant)
+The products described herein and this document are subject to specific legal disclaimers as set forth on the last page of
+this document, and at www.bourns.com/docs/legal/disclaimer.pdf.
+        3312 - 2 mm
+        CRF Series     SMD
+                   - High   Trimming
+                          Power CurrentPotentiometer
+                                       Sense Chip Resistor
+   Performance Characteristics
+
+                                                                                                                                  Specification
+ Test                                           Conditions
+                                                                                                             Reference                                         Limit
+ Temperature Coefficient of
+                                                +25 ~ 125 ℃                                              IEC 60115-1 4.8                                  Refer to TCR
+ Resistance
+ Short Time Overload                            5x Rated Power for 5 Seconds                             IEC 60115-1 4.13                                 ΔR < ±0.5 %
+                                                                                                       IEC 60115-1-4.23.4
+ Low Temperature Storage                        -55 °C for 1000 Hours                                                                                      ΔR < ±1 %
+                                                                                                        JIS-C5201-4.23.4
+                                                                                                    AEC-Q200-REV E-Test 3
+ High Temperature Exposure                      1000 Hours @ +170 ˚C                                                                                       ΔR < ±1 %
+                                                                                                    MIL-STD202 Method 108
+                                                                                                    AEC-Q200-REV E-Test 4
+ Temperature Cycling                            1000 Cycles (-55 ℃ to +155 ℃)                                                                              ΔR < ±0.5 %
+                                                                                                    JESD22 Method JA-104
+                                                + 85 °C, 85 % RH,                                  AEC-Q200-REV E-Test 7
+ Bias Humidity                                                                                                                                              ΔR < ±1 %
+                                                10 % Bias, 1000 Hours                              MIL-STD-202 Method 103
+                                                100 g for 6 ms, Half Sine Shock                    AEC-Q200-REV E-Test 13
+ Mechanical Shock                                                                                                                                          ΔR < ±0.5 %
+                                                Pulse                                              MIL-STD-202 Method 213
+                                                5 g for 20 Min, 10-2 kHz                           AEC-Q200-REV E-Test 14
+ Vibration                                                                                                                                                 ΔR < ±0.5 %
+                                                12 Cycles                                          MIL-STD-202 Method 204
+                                                1000 Hours at Rated Power at
+                                                                                                   AEC-Q200-REV E-Test 8
+ Load Life                                      +70 ˚C, 1.5 Hours On, 0.5 Hours                                                                             ΔR < ±1 %
+                                                                                                   MIL-STD-202 Method 108
+                                                Off
+                                                                                                   AEC-Q200-REV E-Test 15
+ Resistance to Solder Heat                      +260 ±5 ˚C, 10±1 Second Dwell                                                                              ΔR < ±0.5 %
+                                                                                                   MIL-STD-202 Method 210
+                                                                                                   AEC-Q200-REV E-Test 17
+ ESD                                            Human body model, 500 V                                 AEC-Q200-002                                       ΔR < ±0.5 %
+                                                                                                        ISO/DIS 10605
+                                                235 ±3 °C Dipping                                  AEC-Q200-REV E-Test 18
+ Solderability                                                                                                                                       >95 % Tin Coverage
+                                                Time: 3±0.5 Seconds                                       J-STD-002
+                                                                                                   AEC-Q200-REV E-Test 21
+ Board Flex (SMD)                               2 mm deflection for 60 Sec.                                                                                ΔR < ±0.5 %
+                                                                                                        AEC-Q200-005
+                                                                                                   AEC-Q200-REV E-Test 22
+ Shear (SMD)                                    Force of 1.8 kg for 60 Sec.                                                                                ΔR < ±0.5 %
+                                                                                                        AEC-Q200-006
+
+
+   Resistance Value Codes
+
+        Code               R Value (Ω)                Code                R Value (Ω)                Code               R Value (Ω)                Code                R Value (Ω)
+
+        L500                  0.0005                   R004                   0.004                  R011                   0.011                   R022                   0.022
+
+        L750                  0.0008                   R005                   0.005                  R012                   0.012                   R025                   0.025
+
+        R001                   0.001                   R006                   0.006                  R014                   0.014                   R030                    0.03
+
+        1L50                  0.0015                   R007                   0.007                  R015                   0.015                   R033                   0.033
+
+        R002                   0.002                   R008                   0.008                  R016                   0.016                   R035                   0.035
+
+        R003                   0.003                   R009                   0.009                  R018                   0.018                   R040                    0.04
+
+        3L50                  0.0035                   R010                    0.01                  R020                    0.02                   R050                    0.05
+
+ This table lists common resistance values. For resistance values not shown, please contact Bourns Customer Service/Inside Sales.
+
+Specifications are subject to change without notice.
+Users should verify actual device performance in their specific applications.
+The products described herein and this document are subject to specific legal disclaimers as set forth on the last page of this document, and at www.bourns.com/docs/legal/disclaimer.pdf.
+     CRF Series - High Power Current Sense Chip Resistor
+Product Dimensions
+
+                                                                                                                             CRF2512
+Dim.        CRF0805                     CRF1206                    CRF2010
+                                                                                                0.0003 Ω                  0.0005 ~ 0.003 Ω           >0.003 ~ 0.050 Ω
+            2.0 ± 0.10               3.20 ± 0.20                  5.00 ± 0.20                                                6.40 ± 0.20
+ A
+         (0.079 ± 0.004)           (0.126 ± 0.008)              (0.197 ± 0.008)                                            (0.252 ± 0.008)
+           1.25 ± 0.10               1.65 ± 0.20                  2.50 ± 0.20                                                3.20 ± 0.20
+ B
+         (0.049 ± 0.004)           (0.064 ± 0.008)              (0.098 ± 0.008)                                            (0.126 ± 0.008)
+           0.65 ± 0.20               1.10 ± 0.30                  1.50 ± 0.30
+         (0.026 ± 0.008)           (0.043 ± 0.012)              (0.060 ± 0.012)
+         R = 1 & 1.5 mΩ          0.5 mΩ<=R<2 mΩ                   R<=0.003 Ω                2.60 ± 0.30                      2.20 ± 0.30                0.95 ± 0.30
+ C
+           0.40 ± 0.20               0.50 ± 0.30                  0.60 ± 0.30             (0.102 ± 0.012)                  (0.087 ± 0.012)            (0.037 ± 0.012)
+         (0.016 ± 0.008)          (0.0197 ± 0.012)              (0.024 ± 0.012
+       2 mΩ<=R<=25 mΩ            2 mΩ<=R<=50 mΩ                   R>=0.003 Ω
+                                     1.10 ± 0.20
+                                   (0.043 ± 0.008)
+                                 0.5 mΩ<=R<1 mΩ
+
+                                    0.75 ± 0.20
+           0.60 ± 0.20                                            0.60 ± 0.20   A           1.10 ± 0.20                                   0.60 ± 0.20
+ T                                (0.030 ± 0.008)
+         (0.024 ± 0.008)                                        (0.024 ± 0.008)           (0.043 ± 0.008)                               (0.024 ± 0.008)
+                                 1 mΩ<=R<=2 mΩ
+                                                                                                                  B
+                                     0.60 ± 0.20
+                                   (0.024 ± 0.008)
+                                 2 mΩ<=R<=50 mΩ
+                                                                          C                 C
+                           A
+
+                                                                                                              T
+
+                                                                                                                                                   MM
+                                                            B                                                                     DIMENSIONS:
+                                                                                                                                                (INCHES)
+
+                                                                          C                C
+
+                    C               C
+
+
+
+                                                        T
+Recommended Solder Pad Layout
+
+         CRF0805                        CRF1206                                 CRF2010                                                 CRF2512
+Dim.                C               C                                                                                  0.0003 ~
+       0.003 ~ 0.020 Ω         0.001 Ω         0.002 ~ 0.030 Ω 0.001 ~ 0.003 Ω 0.004 ~ 0.050 Ω                                       0.001 ~ 0.003 Ω 0.004 ~ 0.050 Ω
+                                                                                                                      0.00075 Ω
+          1.4 ± 0.10      1.8 ± 0.10      1.8 ± 0.10                             0.4 ± 0.20                                             4.0 ± 0.10
+ A
+       (0.055 ± 0.004) (0.070 ± 0.004) (0.070 ± 0.004)                        (0.134 ± 0.008)                                        (0.157 ± 0.004)
+         1.15 ± 0.10      2.3 ± 0.10      1.7 ± 0.10      3.5 ± 0.20      1.5 ± 0.20                                          3.1 ± 0.10                    2.1 ± 0.10
+ B
+       (0.045 ± 0.004) (0.090 ± 0.004) (0.066 ± 0.004) (0.138 ± 0.008) (0.060 ± 0.008)                                     (0.122 ± 0.004)               (0.083 ± 0.004)
+          0.7 ± 0.10
+       (0.028 ± 0.004)
+       R = 1 & 1.5 mΩ
+                          1.0 ± 0.10      1.6 ± 0.10      2.0 ± 0.20      3.5 ± 0.20                                          1.3 ± 0.10                    4.1 ± 0.10
+ L
+          1.2 ± 0.10   (0.039 ± 0.004) (0.062 ± 0.004) (0.080 ± 0.008) (0.138 ± 0.008)                                     (0.051 ± 0.004)               (0.161 ± 0.004)
+       (0.047 ± 0.004)
+       2 mΩ<=R<=25 mΩ
+
+                           L        B
+
+
+
+                                                                                  MM                       Specifications are subject to change without notice.
+                                                        A       DIMENSIONS:
+                                                                               (INCHES)                    Users should verify actual device performance in their specific appli-
+                                                                                                           cations.
+                                                                                                           The products described herein and this document are subject to specific
+                                                                                                           legal disclaimers as set forth on the last page of this document, and at
+               Cu TRACE
+                                        SENSING TRACE                                                      www.bourns.com/docs/legal/disclaimer.pdf.
+                        3312 - 2 mm
+                        CRF Series     SMD
+                                   - High   Trimming
+                                          Power CurrentPotentiometer
+                                                       Sense Chip Resistor
+              Soldering Profile
+
+                   Tp                                                                                                                   Profile Feature                                       Pb-Free Assembly
+                                                                                                     Tc -5 °C
+                                                                                           tp
+                                        MAX. RAMP UP RATE = 3 °C/s
+                                      MAX. RAMP DOWN RATE = 6 °C/s
+                                                                                                                            Preheat / Soak:
+                   TL                                                                                                          Temperature Min. (Tsmin)                                150 °C
+                         Tsmax        PREHEAT AREA                                        tL                                   Temperature Max. (Tsmax)                                200 °C
+                                                                                                                               Time (ts) from (Tsmin to Tsmax)                         60~120 seconds
+TEMPERATURE (°C)
+
+
+
+
+                         Tsmin
+                                                                                                                            Ramp Up Rate (TL to Tp)                                    3 °C / second max.
+                                                                                                                            Liquidus Temperature (TL)                                  217 °C
+                                               ts                                                                           Time (tL) maintained above TL                              60~150 seconds                                        1.75 ± 0.1
+                                                                                                                                               EMBOSSED TAPE                                                                              (0.069 ± 0.004)
+                                                                                                                            Peak Package Body
+                                                                                                                                          TOP TAPE
+                                                                                                                                                                                   1.5 +0.1/-0                                1.5               5.5 ± 0.05
+                                                                                                                                                                                (0.059260    °C DIA.
+                                                                                                                                                                                       +0.004/-0)                           (0.059)
+                                                                                                                            Temperature (Tp)                                                                               DIA. MIN.
+                                                                                                                                                                                                                                             (0.217 ± 0.002)
+                   25
+                                                                                                                            Time within 5 °C of actual peak
+                                          TIME 25 °C TO PEAK                                                                                                                           20~30 seconds*                                           12.0 ± 0.2
+                                                                                                                            temperature (Tp)                                                                                                 (0.472 ± 0.008)
+                                                               TIME
+                                                                                                                            Ramp Down Rate (Tp to TL)                                  6 °C / second max.
+                                                                                                                                            RESISTOR                                                                                          6.9 ± 0.2
+                                                                                                                            Time 25 °C to Peak Temperature
+                                                                                                                                               3.60 ± 0.20                             8 minutes    max.
+                                                                                                                                                                                             2.0 ± 0.05                       4.0 ± 0.05
+                                                                                                                                                                                                                                          (0.272 ± 0.008)
+                                                                                                                                                       (0.142 ± 0.008)
+                                                                                                                                                                         4.0 ± 0.1             (0.079 ± 0.002)             (0.157 ± 0.002)
+                                                                                                                                            0.85 ± 0.15
+                                                                                                                           * Tolerance for   peak
+                                                                                                                                         (0.033       profile temperature
+                                                                                                                                                ± 0.006)
+                                                                                                                                                                (0.157 ± 0.004)
+                                                                                                                                                                                (Tp ) is defined as a
+                                                                                                                             supplier minimum and a user maximum.   USER DIRECTION OF FEED
+
+
+
+              Packaging Dimensions (Conforms to EIA RS-481A)
+
+                                                                                                                                                                                          13.0 ± 1.0
+                                 EMBOSSED TAPE                                                                                                                                         (0.512 ± 0.039)
+                                                                                                            1.5                                                                              DIA.
+                                  TOP TAPE                            D0 DIA.                                          E
+                                                                                                          (0.059)
+                                                                                                                           F                                                                                               180 +0/-3
+                                                                                                         DIA. MIN.
+                                                                                                                                                                                                                       (7.09 +0/-0.118)
+                                                                                                                                                                                                                             DIA.
+                                                                                                                                                                                                                   60.0
+                                                                                                                               W                                                                                 (2.362)
+                                                                                                                                                                                                                  MIN.
+                                                                                                                                                                                                                   DIA.
+
+
+                            RESISTOR            A                        P1               P2        P0                 B
+                           t
+                                                           USER DIRECTION OF FEED                                                                                                       15.4 ± 2.0
+                                                                                                                                                                                     (0.606 ± 0.079)
+                                                                                                                                         MM
+                                                                                                                     DIMENSIONS:                                                        13.0 ± 1.0
+                                                                                                                                      (INCHES)                                       (0.512 ± 0.039)
+
+
+      Packing                  Model                A                   B                 W               F                 E             P1                 P2                  P0                      D0                       t
+      Paper                                     1.6 ± 0.15         2.4 ± 0.20         8.0 ± 0.20      3.5 ± 0.05     1.75 ± 0.10      4.0 ± 0.10       2.0 ± 0.1       4.0 ± 0.1      1.5+0.1/-0      0.84 ± 0.10
+                               CRF0805
+      Tape                                   (0.063 ± 0.006)    (0.094 ± 0.008)    (0.315 ± 0.008) (0.138 ± 0.002) (0.069 ± 0.004) (0.157 ± 0.004) (0.079 ± 0.004) (0.157 ± 0.004) (0.059+0.004/-0) (0.033 ± 0.004)
+      Paper                                     2.0 ± 0.15         3.6 ± 0.20         8.0 ± 0.20       3.5 ± 0.05        1.75 ± 0.10 4.0 ± 0.10     2.0 ± 0.05      4.0 ± 0.05      1.5+0.1/-0      0.85 ± 0.15
+                               CRF1206
+      Tape                                   (0.079 ± 0.006)    (0.142 ± 0.008)
+                                                                             13.0 ±(0.315
+                                                                                    1.0 ± 0.008) (0.138 ± 0.002) (0.069 ± 0.004) (0.157 ± 0.004) (0.079 ± 0.002) (0.157 ± 0.002) (0.059+0.004/-0) (0.033 ± 0.006)
+                                                                          (0.512 ± 0.039)
+      Embossed                                 2.80 ± 0.20         5.3 ± 0.20        12.0 ± 0.20       5.5 ± 0.05        1.75 ± 0.10 4.0 ± 0.10     2.0 ± 0.05      4.0 ± 0.05      1.5+0.1/-0      0.85 ± 0.15
+                                 CR2010                                         DIA.
+      Tape                                   (0.110 ± 0.008)    (0.209 ± 0.008) (0.472 ± 0.008) (0.217 ± 0.002) (0.069 ± 0.004) (0.157 ± 0.004) (0.079 ± 0.002) (0.157 ± 0.002) (0.059+0.004/-0) (0.033 ± 0.006)
+      Embossed                                 3.60 ± 0.20         6.9 ± 0.20        12.0 ± 0.20       5.5 ±180 +0/-3 1.75 ± 0.10
+                                                                                                             0.05                    4.0 ± 0.10     2.0 ± 0.05      4.0 ± 0.05      1.5+0.1/-0      1.20 ± 0.15
+                               CRF2512                                                                  (7.09 +0/-0.118)
+      Tape                                   (0.142 ± 0.008)    (0.272 ± 0.008) (0.472 ± 0.008) (0.217 ± 0.002) (0.069 ± 0.004) (0.157 ± 0.004) (0.079 ± 0.002) (0.157 ± 0.002) (0.059+0.004/-0) (0.047 ± 0.006)
+                                                                                                              DIA.
+                                                                                                   60.0
+                                                                                                 (2.362)
+                                                                                                  MIN.
+                                                                                                   DIA.
+
+
+
+
+REV. 09/26                                                                 15.4 ± 2.0
+                                                                        (0.606 ± 0.079)
+Specifications are subject to change without notice.
+                                                     13.0 ± 1.0
+Users should verify actual device performance in their specific applications.
+                                                  (0.512 ± 0.039)
+The products described herein and this document are subject to specific legal disclaimers as set forth on the last page of this document, and at www.bourns.com/docs/legal/disclaimer.pdf.
+        Legal Disclaimer Notice
+
+This legal disclaimer applies to purchasers and users of Bourns® products manufactured by or on behalf of Bourns, Inc. and its affiliates (collectively,
+“Bourns”).
+
+Unless otherwise expressly indicated in writing, Bourns® products and data sheets relating thereto are subject to change without notice. Users should check
+for and obtain the latest relevant information and verify that such information is current and complete before placing orders for Bourns® products.
+
+The characteristics and parameters of a Bourns® product set forth in its data sheet are based on laboratory conditions, and statements regarding the
+suitability of products for certain “typical” applications are based on Bourns’ knowledge of typical requirements in generic applications. Bourns assumes
+that “typical” applications include failsafe/backup features to address critical risks to users and are designed to allow rework of Bourns® product to
+avoid scrap of a device solely due to malfunctioning Bourns® product. The characteristics and parameters of a Bourns® product in a user application
+may vary from the data sheet characteristics and parameters due to (i) the combination of the Bourns® product with other components in the user’s
+application, or (ii) the environment of the user application itself. The characteristics and parameters of a Bourns® product also can and do vary in
+different applications and actual performance may vary over time. Thus, users should always verify the actual performance of the Bourns® product in
+their specific devices and applications and make their own independent judgments regarding the suitability of Bourns® product and the amount of
+additional test margin to design into their device or application to compensate for differences between laboratory and real-world conditions.
+
+Unless Bourns has explicitly designated an individual Bourns® product as meeting the requirements of a particular industry standard (e.g., IATF
+16949) or a particular qualification (e.g., UL listed or recognized), Bourns is not responsible for any failure of an individual Bourns® product to meet
+the requirements of such industry standard or particular qualification even if such industry standard or qualification is a “state of art”. Users of Bourns®
+products are responsible for ensuring compliance with safety-related requirements and standards applicable to their devices or applications.
+
+Bourns® products are not recommended, authorized or intended for use in applications where failure or malfunction may result in personal injury,
+death, or severe property or environmental damage, such as without limitation nuclear, life-critical medical and certain automotive and aviation
+applications. Except as set forth in the bullet points below or unless expressly and specifically approved in writing on a case-by-case basis by an
+authorized Bourns’ representative, use of any Bourns® products in such unauthorized high-risk applications is at the user’s sole risk.
+
+     • Bourns considers implantable/invasive devices and devices/procedures designed as life-supporting or life-sustaining by the U.S. Food and Drug
+       Administration or equivalent organizations outside of the United States as “life-critical” medical applications. Bourns expressly identifies those
+       Bourns® standard products that are suitable for use in typical medical applications that are not life-critical in its publication entitled “Bourns
+       Medical Grade Component Guide.”
+
+     • Bourns expressly identifies those Bourns® standard products that are suitable for use in typical automotive applications associated with any
+       Automotive Safety Integrity Level (ASIL) in its publication entitled “Bourns Automotive Grade Component Guide.” Bourns’ designation of Bourns®
+       product as compliant with the AEC-Q standard does not by itself mean that Bourns has approved such product for use in an automotive
+       application.
+
+     • Bourns expressly identifies Bourns® standard products that are suitable for use in the typical aviation applications/systems requiring System
+       Design Assurance Level (RTCA DO-254 DAL) of C, D or E in its publication entitled “Bourns Civilian Aerospace/Aviation Grade Component Guide.”
+       Bourns does not test its products for compliance with United States Federal Aviation Administration standards or any other generally equivalent
+       governmental organization standard applicable to products designed or manufactured for use in aviation applications. Use of Bourns® standard
+       components in aviation applications associated with RTCA DO-254 DAL A or B without proper approval noted above shall be at the user’s sole
+       risk.
+
+     • Bourns will review and authorize on a case-by-case basis the use of Bourns® standard products which are at least AEC-Q compliant in space-
+       related civil applications (rockets, satellites) with a negotiated cross-waiver and indemnity agreement.
+
+The use and level of testing applicable to Bourns® custom products shall be negotiated on a case-by-case basis by Bourns and the user for which such
+Bourns® custom products are specially designed. Absent a written agreement between Bourns and the user regarding the use and level of such testing,
+the above provisions applicable to Bourns® standard products shall also apply to such Bourns® custom products.
+
+Use of Bourns® products or Bourns’ technology in military/defense applications must be reviewed with Bourns for compliance with applicable export
+control laws and embargoes. Users shall not sell, transfer, export or re-export (which includes transfers within a country) any Bourns® products or
+technology or technical data for use in activities which involve the design, development, production, use or stockpiling of nuclear, chemical or
+biological weapons or missiles, nor shall they use Bourns® products or technology or technical data in any facility which engages in activities relating
+to such devices. Further, Bourns® products and Bourns’ technology and technical data may not under any circumstance be exported or re-exported to
+countries subject to international sanctions or embargoes. Bourns® products and technology may not, without prior authorization from Bourns and/or
+the Government of a country where such product/technology is designed and/or manufactured, be resold, transferred, or re-exported (including within
+the same country) to any party not eligible to receive commodities, software, and technical data originating in such country.
+
+To the maximum extent permitted by applicable law, Bourns disclaims (i) any and all liability for special, punitive, consequential, incidental or indirect
+damages or lost revenues or lost profits, and (ii) any and all implied warranties (those not based on parameters specified in Bourns’ data sheets and/or
+specifications), including implied warranties of fitness for a particular purpose, non-infringement and merchantability.
+
+For your convenience, copies of this Legal Disclaimer Notice with German, Spanish, Japanese, Traditional Chinese and Simplified Chinese bilingual versions are
+available at:
+                                         Web Page: https://www.bourns.com/legal/disclaimers-terms-and-policies
+                                                PDF: https://www.bourns.com/docs/Legal/disclaimer.pdf
+
+
+
+
+                                                                                                                                                    K2540 08/26R
+
