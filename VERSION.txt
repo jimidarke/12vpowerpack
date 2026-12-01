@@ -1,4 +1,7 @@
-0.9.3
+0.9.4
+
+## 0.9.4
+- R_CHG stand-in recorded (owner's decision 2026-12-01): the Vishay AC10 is out of stock at Mouser, DigiKey Canada (non-stock) and the other distributors checked, so the owner ordered a generic 10 W 3 Ω ±5 % cement resistor (Amazon, 20 pcs, due 2026-12-10, 50 mm body). `netlist.md` (after the Mouser table), `architecture.md` and `plan.md` carry the charge-current and fuse numbers for 3 Ω **[calc]**, the rejected 5 Ω and 1 Ω, the unverified temperature rating, and the wire-link mounting needed on the 52 mm pitch. Schematic and board unchanged (AC10 footprint, 3R3 value). `plan.md` next-revision list: a footprint for a 48–50 mm cement body
 
 ## 0.9.3
 - Schematic layout (owner's request 2026-12-01): the parts are grouped by function instead of in `netlist.md` row order. `gen_sch.py` has a `GROUPS` table: inside each module box, the parts that work together (an IC with its capacitors, a divider, a gate network) sit in a dotted frame with a caption, one centre line per row. `COLUMNS` places the boxes along the power flow: car input, battery and current monitors; 12 V output, 5 V buck, USB-A, mounting holes; enable and hold, controller. Still one A2 sheet with net labels; symbol UUIDs and fields unchanged, so the board keeps its links. ERC clean, netlist matches `netlist.md`. A part missing from `GROUPS` is drawn in a "not grouped" row with a warning

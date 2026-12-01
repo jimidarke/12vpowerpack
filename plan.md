@@ -82,7 +82,7 @@ Where the saving came from:
 
 Footprint and stock points this created (all in `netlist.md`, LCSC part table):
 - The Schurter UMT 250 is out of stock at LCSC; buy it from DigiKey Canada.
-- The Vishay AC10 is out of stock at LCSC, and DigiKey Canada lists it only at 3,000 minimum; buy the straight-lead AC10000003308JAB00 from Mouser Canada and bend the leads to 52 mm. Mouser Canada ships free only over C$100 (not confirmed), so a five-resistor order likely pays shipping.
+- (Superseded 2026-12-01: the AC10 is out of stock at Mouser too; a 3 Ω generic cement resistor is used, see Status.) The Vishay AC10 is out of stock at LCSC, and DigiKey Canada lists it only at 3,000 minimum; buy the straight-lead AC10000003308JAB00 from Mouser Canada and bend the leads to 52 mm. Mouser Canada ships free only over C$100 (not confirmed), so a five-resistor order likely pays shipping.
 - The Keystone 3557-2 has none at LCSC; buy it from DigiKey Canada.
 - The Phoenix terminals and the XIAO headers come from LCSC with the JLCPCB order (moved from DigiKey on 2026-11-14).
 - Low stock at LCSC (2026-11-14): SRP6540-8R2M 58 and SMCJ18CA-13-F 62, against 5 needed. Order early; the inductor's fallback is DigiKey Canada (C$1.84).
@@ -103,7 +103,8 @@ Options looked at and not taken:
 - JLCPCB order placed 2026-11-14 (v0.9.0 files from `kicad/gen/fab_jlc.py`): 5 boards, Economic PCBA, all 23 BOM lines matched. Quote before shipping C$112.63 (C$22.53 per board): PCB C$5.70; fitted parts C$72.12; setup C$11.73, stencil C$2.21, Extended fees C$17.60 (the 4 E types; the 3 PE parts free), SMT C$1.97, nitrogen reflow C$1.30. The first quote came out as Standard PCBA (C$178.46) because the surface finish chosen was outside Economic's list; JLCPCB's message only said the specs did not fit Economic. Express shipping was quoted at C$44.24. With that, the build is about C$72–76 per board, against the C$110 target.
 - Boards received 2026-11-24 (owner's photo of one board, `pcb.jpg`): all 52 fab-fitted parts are present and the hand-soldered sites are bare, as planned. The silkscreen is readable, including the 0.8 mm reference labels. The finish is HASL; the tab pad of Q_OUT has solder humped around its open thermal vias. The photo is too coarse to read the pin-1 marks on U_OR1, U_OR2, Q_OR1, Q_OR2, U_MON_IN, U_MON_OUT and U_5V, and `ROT_OFFSET` in `fab_jlc.py` was never filled in from JLCPCB's preview, so check those marks under a loupe before power-up, and check D_5V and D_RED with a meter's diode test (cathode is pad 1, on the left as the board reads).
 - Hand-soldered parts ordered 2026-11-30 from DigiKey Canada: C$167.25, plus GST C$8.36, C$175.61 in all, with no shipping charge. The SMT parts first planned for LCSC came in the same order. Five lines are different parts of the same kind: Bourns CRF2512 shunts, onsemi MMSZ5242B Zeners, MCC BAT46W, a Kingbright green LED and Yageo resistors. Each was checked against its datasheet and the board's pads (`netlist.md`, DigiKey table). Spares were bought where a part is likely to fail or is hard to hand-solder: 5 each of Q_OUT, D_TVS and F_CHG, 5 of each SOD-123 diode type, and a sixth XIAO for the bench (two 3-packs; the single board was out of stock). Not ordered: the terminal blocks and XIAO headers (the owner's stock; check the terminals are rated to −40 °C), R_CHG (Mouser), the blade fuses and the DS18B20 probes.
-- Next: R_CHG from Mouser, the blade fuses and the probes; firmware; the bench plan below when the parts are in.
+- R_CHG (2026-12-01): the AC10 is out of stock at Mouser and the other distributors checked, so the owner ordered a generic 10 W 3 Ω cement resistor (DKARDU, 20 pcs, Amazon, about $18, due 2026-12-10; 50 mm body, fitted with wire links). The 3 Ω value and its charge-current numbers are in `netlist.md`, after the Mouser table. Until it is fitted the boards work but the battery does not charge: test without a battery or with one charged on a bench charger.
+- Next: the blade fuses and the probes; fit R_CHG when it arrives; firmware; the bench plan below when the parts are in.
 - Not started: firmware, bench tests.
 
 ## Next board revision
@@ -111,6 +112,7 @@ Options looked at and not taken:
 Changes to carry into the next PCB spin. Rev 1 is built as ordered.
 
 1. **GPS header** (owner's request 2026-12-01). The XIAO now does all of carNet's work: GPS, the keys-left tag scan and OBD over Bluetooth, so carNet's separate ESP32-S3 is dropped (owner's decision 2026-12-01). Expose the XIAO's free UART as a header for a GPS module: D7 (GPIO17, RX: GPS TX in), D6 (GPIO16, TX: optional, for configuring the module), `3V3` and `GND`. Use a connector rated −40 °C, like J_TEMP (the Phoenix MKDS 1,5 family; not JST-XH, which is −25 °C). On rev 1 the module's wires are soldered onto the XIAO socket pins.
+2. **R_CHG footprint** (2026-12-01). The AC10 footprint is 44 mm long on a 52 mm pitch, and the AC10 is hard to get. Draw one for a 48–50 mm cement body (the Yageo SQP10 / generic 10 W size, 9.5 × 9 mm, 0.8 mm leads) with room for the lead bend, such as a 56–58 mm pitch, so the common part fits without wire links.
 
 ## Next steps
 
