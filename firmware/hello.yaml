@@ -1,0 +1,31 @@
+# Baseline: toolchain, flashing and USB logging only. Touches no board pin;
+# blinks the XIAO's own yellow user LED (GPIO15, active low).
+esphome:
+  name: powerpack-hello
+
+esp32:
+  board: seeed_xiao_esp32c6
+  variant: esp32c6
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+
+output:
+  - platform: gpio
+    id: user_led
+    pin:
+      number: 15
+      inverted: true
+      ignore_strapping_warning: true
+
+interval:
+  - interval: 2s
+    then:
+      - lambda: |-
+          static bool on = false;
+          on = !on;
+          if (on) id(user_led).turn_on(); else id(user_led).turn_off();
+          ESP_LOGI("hello", "hello from powerpack, uptime %u s", (unsigned) (millis() / 1000));

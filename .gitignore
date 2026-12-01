@@ -9,3 +9,8 @@ kicad/out/
 __pycache__/
 kicad/lib/lcsc.3dshapes/
 kicad/.history/
+
+# ESPHome venv and build output
+.venv/
+firmware/.esphome/
+firmware/secrets.yaml

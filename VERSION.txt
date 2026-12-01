@@ -1,4 +1,8 @@
-0.9.5
+0.10.0
+
+## 0.10.0
+- Bench firmware (2026-12-01): `firmware/` holds ESPHome configs, with ESPHome 2026.11.1 in the repo's `.venv/` (ignored). `hello.yaml` is the baseline (blinks the XIAO's own LED, logs over USB). `bench.yaml` with `bench.h` runs a test cycle every 30 s and logs PASS/FAIL per item: drive and read back every XIAO output pin, LED sequence, I2C pull-ups (internal pull-ups off), an I2C scan and the INA226 ID registers at 0x40 and 0x41, R_DQ against the internal pull-down, the DS18B20 (adopted on hot-plug), the sense voltages and power with cross-checks of SYS and LOAD, the 12 V output switched off for 1 s, and the HOLD release (only when it cannot switch the board off).
+- First board, USB-only test: 13 PASS, 0 FAIL (results in `plan.md`). `README.md` status and `CLAUDE.md` (a `firmware/` entry) updated. A user-level udev rule outside the repo gives sudo-free access to the XIAO at `/dev/ttyACM0`.
 
 ## 0.9.5
 - Docs wrap-up after the first board was assembled (owner, 2026-12-01: every component soldered except R_CHG, which waits for the 3 Ω stand-in due 2026-12-10). `README.md` status rewritten (rev 1 built, not yet powered; it still said nothing had been built); `plan.md` status dated 2026-12-01 with the first-board record, hand-soldering notes, the pre-power-up checks (D_TVS reads OL both ways, no shorts on `VIN_CAR`, `SYS` or `VBAT`) and a rule not to short or bypass R_CHG (it is the only charge-current limit; a current-limited bench supply can stand in, mains adapters stay excluded); open items replaced (first-board check results, price checkpoint still on the JLCPCB quote); `kicad/README.md` state and the parts-in-hand check updated.

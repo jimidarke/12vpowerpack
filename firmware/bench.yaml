@@ -1,0 +1,387 @@
+# Bench test firmware for the 12 V powerpack (build validation, not the
+# product firmware). Every 30 s it runs one test cycle and logs a report over
+# USB: PASS/FAIL/WARN per item and a summary line.
+#
+#   ../.venv/bin/esphome run bench.yaml --device /dev/ttyACM0
+#   ../.venv/bin/esphome logs bench.yaml --device /dev/ttyACM0
+#
+# Pin map: architecture.md, "ESP32 socket".
+#   D0 GPIO0  VCAR_SENSE (ADC, 560k/100k)   D4 GPIO22 SDA   D8  GPIO19 HOLD
+#   D1 GPIO1  VBAT_SENSE (ADC, 560k/100k)   D5 GPIO23 SCL   D9  GPIO20 LED_R
+#   D2 GPIO2  TEMP_DQ (1-Wire)              D3 GPIO21 OUT_OFF (low = 12 V off)
+#   D10 GPIO18 LED_G
+#
+# Pin states outside the test steps match the product: HOLD high (board stays
+# on after ignition-off), OUT_OFF high (12 V output on). Each cycle switches the
+# 12 V output off for about 1 s. HOLD is released for 1 s only when that cannot
+# switch the XIAO off: the car feed is present, or both inputs are dead (the
+# XIAO must then be on USB). On a battery with no car feed the release step is
+# skipped, so the board does not turn itself off mid-test.
+#
+# Internal pull-ups are off on SDA and SCL, so the I2C tests also test R_SDA
+# and R_SCL. ESPHome's 1-Wire driver always uses the internal pull-up, so R_DQ
+# is tested on its own against the internal pull-down.
+
+substitutions:
+  cycle_period: 30s
+
+esphome:
+  name: powerpack-bench
+  includes:
+    - bench.h
+  on_boot:
+    - priority: 600
+      then:
+        - output.turn_on: out_off_pin   # 12 V output enabled
+        - output.turn_on: hold_pin      # hold the board on, as the product does
+    - priority: -100
+      then:
+        - lambda: |-
+            for (int g : {18, 19, 20, 21}) bench::enable_readback(g);
+            ESP_LOGI("bench", "powerpack bench firmware up; first cycle in 5 s");
+        - delay: 5s
+        - script.execute: bench_cycle
+
+esp32:
+  board: seeed_xiao_esp32c6
+  variant: esp32c6
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: DEBUG
+  logs:
+    sensor: INFO
+    adc: INFO
+    ina226: INFO
+    dallas.temp.sensor: INFO
+    dallas_temp: INFO
+    internal_temperature: INFO
+
+globals:
+  - id: cycle
+    type: uint32_t
+    initial_value: "0"
+  - id: out_on_a
+    type: float
+    initial_value: "NAN"
+
+i2c:
+  id: bus_i2c
+  sda: GPIO22
+  scl: GPIO23
+  frequency: 100kHz
+  scan: true
+  sda_pullup_enabled: false
+  scl_pullup_enabled: false
+
+one_wire:
+  - platform: gpio
+    id: ow_bus
+    pin:
+      number: GPIO2
+      mode:
+        input: true
+        output: true
+        open_drain: true
+        pullup: false
+
+output:
+  - platform: gpio
+    id: led_g
+    pin: GPIO18
+  - platform: gpio
+    id: led_r
+    pin: GPIO20
+  - platform: gpio
+    id: hold_pin
+    pin: GPIO19
+  - platform: gpio
+    id: out_off_pin
+    pin: GPIO21
+
+sensor:
+  - platform: adc
+    id: vcar
+    name: VCAR
+    pin: GPIO0
+    attenuation: 12db
+    samples: 16
+    update_interval: never
+    filters:
+      - multiply: 6.6   # (560k + 100k) / 100k
+  - platform: adc
+    id: vbat
+    name: VBAT
+    pin: GPIO1
+    attenuation: 12db
+    samples: 16
+    update_interval: never
+    filters:
+      - multiply: 6.6
+
+  - platform: ina226
+    id: ina_in
+    address: 0x40
+    shunt_resistance: 0.005 ohm
+    max_current: 10A
+    update_interval: never
+    bus_voltage:
+      id: in_v
+      name: SYS voltage
+    shunt_voltage:
+      id: in_shunt
+      name: Input shunt
+    current:
+      id: in_a
+      name: Input current
+    power:
+      id: in_w
+      name: Input power
+  - platform: ina226
+    id: ina_out
+    address: 0x41
+    shunt_resistance: 0.005 ohm
+    max_current: 10A
+    update_interval: never
+    bus_voltage:
+      id: out_v
+      name: LOAD voltage
+    shunt_voltage:
+      id: out_shunt
+      name: Output shunt
+    current:
+      id: out_a
+      name: Output current
+    power:
+      id: out_w
+      name: Output power
+
+  - platform: dallas_temp
+    id: t_batt
+    name: Battery temperature
+    one_wire_id: ow_bus
+    index: 0
+    update_interval: never
+
+  - platform: internal_temperature
+    id: t_chip
+    name: ESP32 temperature
+    update_interval: never
+
+interval:
+  - interval: ${cycle_period}
+    startup_delay: 35s
+    then:
+      - script.execute: bench_cycle
+
+script:
+  - id: bench_cycle
+    mode: single
+    then:
+      # ---------------------------------------------------------------- header
+      - lambda: |-
+          id(cycle) += 1;
+          bench::tally().reset();
+          ESP_LOGI("bench", "==================== BENCH CYCLE %u  (uptime %u s) ====================",
+                   (unsigned) id(cycle), (unsigned) (millis() / 1000));
+
+      # ------------------------------------------------------- 1. output pads
+      - lambda: |-
+          ESP_LOGI("bench", "-- 1. Output pins: drive and read back the pad");
+          bench::check_drive("LED_G D10", id(led_g), 18, false);
+          bench::check_drive("LED_R D9", id(led_r), 20, false);
+          // OUT_OFF and HOLD are checked from their own steps below (a
+          // fast toggle here would glitch the 12 V output and the hold).
+          int h = bench::level(19), o = bench::level(21);
+          if (h == 1) bench::pass("HOLD D8", "GPIO19 driven 1 reads 1");
+          else bench::fail("HOLD D8", "GPIO19 driven 1 reads 0 -> pad held low: short or bridge");
+          if (o == 1) bench::pass("OUT_OFF D3", "GPIO21 driven 1 reads 1");
+          else bench::fail("OUT_OFF D3", "GPIO21 driven 1 reads 0 -> pad held low: short or bridge");
+
+      # --------------------------------------------------------------- 2. LEDs
+      - lambda: |-
+          ESP_LOGI("bench", "-- 2. Status LEDs: LOOK at the board now");
+          ESP_LOGI("bench", "   green ON (1.5 s)");
+          id(led_g).turn_on(); id(led_r).turn_off();
+      - delay: 1500ms
+      - lambda: |-
+          ESP_LOGI("bench", "   red ON (1.5 s)");
+          id(led_g).turn_off(); id(led_r).turn_on();
+      - delay: 1500ms
+      - lambda: |-
+          ESP_LOGI("bench", "   both ON (1.5 s)");
+          id(led_g).turn_on(); id(led_r).turn_on();
+      - delay: 1500ms
+      - lambda: |-
+          id(led_g).turn_off(); id(led_r).turn_off();
+          bench::info("LEDs", "visual check only: green, red, both, then off");
+
+      # --------------------------------------------------------------- 3. I2C
+      - lambda: |-
+          ESP_LOGI("bench", "-- 3. I2C bus (D4 SDA / D5 SCL, internal pull-ups off)");
+          auto *bus = id(bus_i2c);
+          int sda = bench::level(22), scl = bench::level(23);
+          if (sda == 1 && scl == 1)
+            bench::pass("I2C idle", "SDA and SCL idle high: R_SDA, R_SCL fitted");
+          else
+            bench::fail("I2C idle", bench::fmt("SDA=%d SCL=%d at idle: missing pull-up or line shorted low", sda, scl));
+
+          std::string found;
+          int others = 0;
+          for (uint8_t a = 0x08; a < 0x78; a++) {
+            if (bench::i2c_ack(bus, a)) {
+              found += bench::fmt(" 0x%02X", a);
+              if (a != 0x40 && a != 0x41) others++;
+            }
+          }
+          bench::info("I2C scan", found.empty() ? std::string("no devices") : "found" + found);
+          if (others) bench::warn("I2C scan", bench::fmt("%d unexpected address(es): A0/A1 strap or bridge on a U_MON pin?", others));
+
+          struct { const char *name; uint8_t addr; } mons[] = {{"U_MON_IN", 0x40}, {"U_MON_OUT", 0x41}};
+          for (auto &m : mons) {
+            int mfr = bench::ina_reg(bus, m.addr, 0xFE);
+            int die = bench::ina_reg(bus, m.addr, 0xFF);
+            if (mfr < 0)
+              bench::fail(m.name, bench::fmt("no ACK at 0x%02X: check VS (3V3), GND, SDA/SCL pins, A0/A1 straps", m.addr));
+            else if (mfr == 0x5449 && die == 0x2260)
+              bench::pass(m.name, bench::fmt("0x%02X manufacturer 0x5449 (TI), die 0x2260 (INA226)", m.addr));
+            else
+              bench::fail(m.name, bench::fmt("0x%02X answered but IDs are 0x%04X / 0x%04X (expect 0x5449 / 0x2260)", m.addr, mfr, die));
+          }
+
+      # ------------------------------------------------------------ 4. 1-Wire
+      - lambda: |-
+          ESP_LOGI("bench", "-- 4. 1-Wire (D2 TEMP_DQ)");
+          int dq = bench::pullup_test(2);
+          if (dq == 1) bench::pass("R_DQ", "TEMP_DQ reads high against the internal pull-down: R_DQ fitted");
+          else bench::fail("R_DQ", "TEMP_DQ reads low against the internal pull-down: R_DQ missing, or DQ shorted to GND (probe wired backwards?)");
+          id(ow_bus)->search();
+          auto devs = id(ow_bus)->get_devices();
+          if (devs.empty()) {
+            bench::info("DS18B20", "no probe found (expected with nothing on J_TEMP)");
+          } else {
+            for (auto d : devs) bench::pass("DS18B20", bench::fmt("found 0x%016llX", (unsigned long long) d));
+            // Hot-plug: the sensor component picks its address once at boot
+            // and ignores the bus if no probe was there then. Point it at the
+            // first probe found now, and rerun its setup (resolution) when the
+            // probe has changed.
+            static uint64_t adopted = 0;
+            if (devs[0] != adopted) {
+              id(t_batt)->set_address(devs[0]);
+              id(t_batt)->setup();
+              adopted = devs[0];
+              bench::info("DS18B20", "probe adopted for readings");
+            }
+          }
+      - if:
+          condition:
+            lambda: "return !id(ow_bus)->get_devices().empty();"
+          then:
+            - component.update: t_batt
+            - delay: 1s
+            - lambda: |-
+                float t = id(t_batt).state;
+                if (std::isnan(t)) bench::fail("DS18B20", "found but no reading");
+                else if (t < -40 || t > 85) bench::warn("DS18B20", bench::fmt("%.2f C: outside the plausible range", t));
+                else bench::pass("DS18B20", bench::fmt("%.2f C", t));
+
+      # ----------------------------------------------------- 5. analog inputs
+      - component.update: vcar
+      - component.update: vbat
+      - component.update: ina_in
+      - component.update: ina_out
+      - component.update: t_chip
+      - delay: 300ms
+      - lambda: |-
+          ESP_LOGI("bench", "-- 5. Voltages and power");
+          float vc = id(vcar).state, vb = id(vbat).state;
+          float sys = id(in_v).state, load = id(out_v).state;
+          float ia = id(in_a).state, oa = id(out_a).state;
+          bench::info("VCAR_SENSE", bench::fmt("%.2f V (D0 ADC, uncalibrated)", vc));
+          bench::info("VBAT_SENSE", bench::fmt("%.2f V (D1 ADC, uncalibrated)", vb));
+          bench::info("SYS", bench::fmt("%.3f V  in %.3f A  %.2f W  (U_MON_IN shunt %.3f mV)",
+                      sys, ia, id(in_w).state, id(in_shunt).state));
+          bench::info("LOAD", bench::fmt("%.3f V  out %.3f A  %.2f W  (U_MON_OUT shunt %.3f mV)",
+                      load, oa, id(out_w).state, id(out_shunt).state));
+          if (!std::isnan(ia) && !std::isnan(oa))
+            bench::info("Battery", bench::fmt("%+.3f A (in - out; + = charging)", ia - oa));
+          bench::info("ESP32 temp", bench::fmt("%.1f C", id(t_chip).state));
+
+          float src = std::max(vc, vb);
+          if (std::isnan(src) || std::isnan(sys) || std::isnan(load)) {
+            bench::fail("Rails", "a reading is missing (see the I2C results)");
+          } else if (src < 1.0f && sys < 1.0f && load < 1.0f) {
+            bench::pass("Rails", "no car feed, no battery: SYS and LOAD dead, as expected on USB power");
+          } else if (src < 1.0f) {
+            bench::fail("Rails", bench::fmt("SYS %.2f V / LOAD %.2f V with both inputs reading 0: sense divider open?", sys, load));
+          } else {
+            // SYS follows the higher input less the ideal-diode drop.
+            float d = src - sys;
+            if (d > -0.4f && d < 0.6f)
+              bench::pass("SYS", bench::fmt("SYS %.2f V tracks max(VCAR, VBAT) %.2f V (diff %+.2f V)", sys, src, d));
+            else
+              bench::warn("SYS", bench::fmt("SYS %.2f V vs max(VCAR, VBAT) %.2f V (diff %+.2f V): ADC calibration, or an ideal diode not conducting", sys, src, d));
+            float dl = sys - load;
+            if (dl > -0.02f && dl < 0.1f)
+              bench::pass("LOAD", bench::fmt("LOAD %.3f V = SYS - %.0f mV", load, dl * 1000));
+            else
+              bench::fail("LOAD", bench::fmt("LOAD %.3f V vs SYS %.3f V: R_SNS_OUT path", load, sys));
+          }
+          id(out_on_a) = oa;
+
+      # ---------------------------------------------- 6. 12 V output switching
+      - lambda: |-
+          ESP_LOGI("bench", "-- 6. OUT_OFF: 12 V output OFF for 1 s");
+          id(out_off_pin).turn_off();
+          if (bench::level(21) == 0) bench::pass("OUT_OFF D3", "GPIO21 driven 0 reads 0");
+          else bench::fail("OUT_OFF D3", "GPIO21 driven 0 reads 1 -> pad held high: short to a supply");
+      - delay: 800ms
+      - component.update: ina_out
+      - delay: 200ms
+      - lambda: |-
+          float off_a = id(out_a).state;
+          id(out_off_pin).turn_on();
+          float on_a = id(out_on_a);
+          if (std::isnan(on_a) || std::isnan(off_a))
+            bench::info("12V switch", "no output-current reading");
+          else if (id(out_v).state < 9.0f)
+            bench::info("12V switch", "LOAD not powered: switching not measurable (pin readback only)");
+          else
+            bench::info("12V switch", bench::fmt("output current %.3f A on, %.3f A off (with a load on J_12V the off figure should drop to the 5 V rail's draw)", on_a, off_a));
+          ESP_LOGI("bench", "   12 V output back ON");
+
+      # -------------------------------------------------------- 7. HOLD release
+      - lambda: |-
+          ESP_LOGI("bench", "-- 7. HOLD release");
+      - if:
+          condition:
+            lambda: |-
+              float vc = id(vcar).state, vb = id(vbat).state;
+              bool car = vc > 9.0f;
+              bool dead = vc < 1.0f && vb < 1.0f && id(in_v).state < 1.0f;
+              return car || dead;
+          then:
+            - output.turn_off: hold_pin
+            - lambda: |-
+                if (bench::level(19) == 0) bench::pass("HOLD D8", "GPIO19 driven 0 reads 0 (released 1 s)");
+                else bench::fail("HOLD D8", "GPIO19 driven 0 reads 1 -> pad held high: short to a supply");
+            - delay: 1s
+            - output.turn_on: hold_pin
+            - lambda: 'ESP_LOGI("bench", "   HOLD high again");'
+          else:
+            - lambda: |-
+                bench::info("HOLD D8", "release skipped: on battery with no car feed, releasing HOLD would switch the board off");
+
+      # ------------------------------------------------------------- summary
+      - lambda: |-
+          auto &t = bench::tally();
+          if (t.fail)
+            ESP_LOGE("bench", "==================== CYCLE %u: %d PASS, %d FAIL, %d WARN ====================",
+                     (unsigned) id(cycle), t.pass, t.fail, t.warn);
+          else
+            ESP_LOGI("bench", "==================== CYCLE %u: %d PASS, %d FAIL, %d WARN ====================",
+                     (unsigned) id(cycle), t.pass, t.fail, t.warn);
+          // Idle signal between cycles: green = all pass, red = any fail.
+          if (t.fail) id(led_r).turn_on(); else id(led_g).turn_on();
