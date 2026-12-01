@@ -1,4 +1,8 @@
-0.9.4
+0.9.5
+
+## 0.9.5
+- Docs wrap-up after the first board was assembled (owner, 2026-12-01: every component soldered except R_CHG, which waits for the 3 Ω stand-in due 2026-12-10). `README.md` status rewritten (rev 1 built, not yet powered; it still said nothing had been built); `plan.md` status dated 2026-12-01 with the first-board record, hand-soldering notes, the pre-power-up checks (D_TVS reads OL both ways, no shorts on `VIN_CAR`, `SYS` or `VBAT`) and a rule not to short or bypass R_CHG (it is the only charge-current limit; a current-limited bench supply can stand in, mains adapters stay excluded); open items replaced (first-board check results, price checkpoint still on the JLCPCB quote); `kicad/README.md` state and the parts-in-hand check updated.
+- Alignment fixes: D_TVS is the non-Q Diodes SMCJ18CA-13-F as bought (`plan.md` table and `architecture.md` capture status said CAQ); the L1 LCSC-number note is closed (the KiCad schematic never carried it); the three open Flux checklist items in `flux-log.md` are marked superseded. The schematic title block follows `VERSION.txt` (it read 0.9.2); regenerated with ERC clean and the netlist matching `netlist.md` pin for pin.
 
 ## 0.9.4
 - R_CHG stand-in recorded (owner's decision 2026-12-01): the Vishay AC10 is out of stock at Mouser, DigiKey Canada (non-stock) and the other distributors checked, so the owner ordered a generic 10 W 3 Ω ±5 % cement resistor (Amazon, 20 pcs, due 2026-12-10, 50 mm body). `netlist.md` (after the Mouser table), `architecture.md` and `plan.md` carry the charge-current and fuse numbers for 3 Ω **[calc]**, the rejected 5 Ω and 1 Ω, the unverified temperature rating, and the wire-link mounting needed on the 52 mm pitch. Schematic and board unchanged (AC10 footprint, 3R3 value). `plan.md` next-revision list: a footprint for a 48–50 mm cement body

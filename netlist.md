@@ -110,7 +110,7 @@ What the placed symbols look like, read back from Flux:
 | D_IGN, D_ZO, D_5V | C 1, A 2 | cathode and anode are named |
 | D_TVS | 1, 2 | no polarity |
 | J_12V (PJ-063AH) | Center Pin 1, Terminal 2, MountPin MP1, MP2 | centre `12V_OUT`; Terminal and both mount pins `GND` |
-| L1 | 1, 2 | MPN and 8.2 µH are set, but the part still carries the 4.7 µH part's LCSC number (C1329351): clear or replace it before ordering |
+| L1 | 1, 2 | Bourns SRP6540-8R2M, 8.2 µH, hand-soldered from DigiKey. The Flux capture's wrong LCSC number (C1329351) is not in the KiCad schematic |
 
 ## Module 1 — car input
 

@@ -26,11 +26,11 @@ On 2026-11-13 the scope was cut back to what the first real use needs: a vehicle
 |---|---|---|---|
 | Car input diode | TI LM74700-Q1 + CSD18543Q3A (60 V, 8.1 mΩ) | reverse polarity, no backfeed to the car, 20 mV drop | datasheet read |
 | Battery discharge diode | second LM74700-Q1 + CSD18543Q3A | same part; no 0.4 V loss or heat at 4–6 A | datasheet read |
-| Charge limit | Vishay AC10 3.3 Ω 10 W (straight leads, from Mouser Canada) + Schurter UMT 250 1.6 A time-lag fuse | about 1 A into a flat battery; the fuse covers a reversed or dead-short battery | datasheets read |
+| Charge limit | Vishay AC10 3.3 Ω 10 W (straight leads, from Mouser Canada; out of stock 2026-12-01, so the first boards take a generic 3 Ω 10 W cement resistor, see Status) + Schurter UMT 250 1.6 A time-lag fuse | about 1 A into a flat battery; the fuse covers a reversed or dead-short battery | datasheets read |
 | Fuses | ATO/ATC blade fuses in Keystone 3557-2 holders (changed from 3560 on 2026-11-14) | user-replaceable, 30 A, −50 to 145 °C, about C$1.92 against C$4.16 | datasheet read |
 | 5 V inductor | Bourns SRP6540-8R2M | 8.2 µH, 5 A saturation | datasheet read |
 | 5 V rail and low-voltage cutoff | TI LMR33630 | 36 V in, precision enable sets the cutoff, power-good drives the 12 V switch | datasheet read |
-| Surge clamp | SMCJ18CA, ordered as Diodes Inc. SMCJ18CAQ-13-F (bidirectional, 18 V stand-off, 29.2 V clamp) | keeps the rail under the 36 V parts; a jump start or load dump blows the fuse (owner's decision) | datasheet read |
+| Surge clamp | SMCJ18CA, bought as Diodes Inc. SMCJ18CA-13-F, DigiKey SMCJ18CA-FDICT-ND (the automotive SMCJ18CAQ-13-F first planned has the same footprint; bidirectional, 18 V stand-off, 29.2 V clamp) | keeps the rail under the 36 V parts; a jump start or load dump blows the fuse (owner's decision) | datasheet read |
 | 12 V output switch | Diodes DMP4015SK3 (−40 V, 11 mΩ) with a 7.5 A fuse | simplest switch that follows the 5 V rail's power-good | datasheet read |
 | Power-control small parts | BSS84, 2N7002 ×2, BAT46W | hold switch, gate drivers, ignition diode | datasheets read |
 | USB-A port | D+ tied to D− (dedicated-charger signature); TPS2514A removed 2026-11-14 | the loads are a Pi, router or camera, not phones | no part |
@@ -94,7 +94,7 @@ Options looked at and not taken:
 - Replacing 887 k / 102 k / 24.9 k with Basic values: the low-voltage cutoff and the 5 V setpoint would move by more than 0.5 %. Hand-soldering three 0603 resistors is cheaper than the error.
 - An SMD fuse for F_IN, F_BAT and F_OUT: the 3557-2 is already cheap and keeps the fuses user-replaceable.
 
-## Status (2026-11-14)
+## Status (2026-12-01)
 
 - Requirements, architecture and part choices: v3.1 (cost trim for a batch of 5).
 - Schematic: moved to KiCad 10 on 2026-11-14 (`kicad/`), generated from `netlist.md`, ERC clean, every pin checked. The Flux capture is archived; comparing it net by net found Q_OR2's gate unwired there.
@@ -104,7 +104,10 @@ Options looked at and not taken:
 - Boards received 2026-11-24 (owner's photo of one board, `pcb.jpg`): all 52 fab-fitted parts are present and the hand-soldered sites are bare, as planned. The silkscreen is readable, including the 0.8 mm reference labels. The finish is HASL; the tab pad of Q_OUT has solder humped around its open thermal vias. The photo is too coarse to read the pin-1 marks on U_OR1, U_OR2, Q_OR1, Q_OR2, U_MON_IN, U_MON_OUT and U_5V, and `ROT_OFFSET` in `fab_jlc.py` was never filled in from JLCPCB's preview, so check those marks under a loupe before power-up, and check D_5V and D_RED with a meter's diode test (cathode is pad 1, on the left as the board reads).
 - Hand-soldered parts ordered 2026-11-30 from DigiKey Canada: C$167.25, plus GST C$8.36, C$175.61 in all, with no shipping charge. The SMT parts first planned for LCSC came in the same order. Five lines are different parts of the same kind: Bourns CRF2512 shunts, onsemi MMSZ5242B Zeners, MCC BAT46W, a Kingbright green LED and Yageo resistors. Each was checked against its datasheet and the board's pads (`netlist.md`, DigiKey table). Spares were bought where a part is likely to fail or is hard to hand-solder: 5 each of Q_OUT, D_TVS and F_CHG, 5 of each SOD-123 diode type, and a sixth XIAO for the bench (two 3-packs; the single board was out of stock). Not ordered: the terminal blocks and XIAO headers (the owner's stock; check the terminals are rated to −40 °C), R_CHG (Mouser), the blade fuses and the DS18B20 probes.
 - R_CHG (2026-12-01): the AC10 is out of stock at Mouser and the other distributors checked, so the owner ordered a generic 10 W 3 Ω cement resistor (DKARDU, 20 pcs, Amazon, about $18, due 2026-12-10; 50 mm body, fitted with wire links). The 3 Ω value and its charge-current numbers are in `netlist.md`, after the Mouser table. Until it is fitted the boards work but the battery does not charge: test without a battery or with one charged on a bench charger.
-- Next: the blade fuses and the probes; fit R_CHG when it arrives; firmware; the bench plan below when the parts are in.
+- First board assembled (2026-12-01, owner): every component soldered except R_CHG, which waits for the stand-in. Hand-soldering notes: the board is 2-layer 1 oz with large GND and power pours, so the big through-hole pads and the Q_OUT tab sink heat; a 2–3 mm chisel tip, flux paste on the pad, a bottom preheat or hot air for Q_OUT and D_TVS, and 350–380 °C (lead-free) work better than a thin tip at a higher setting. Not recorded yet: the pin-1 check of U_OR1, U_OR2, Q_OR1, Q_OR2, U_MON_IN, U_MON_OUT and U_5V, the polarity check of D_5V and D_RED, whether the footprints fit the parts in hand (`kicad/README.md`, "To check on the laptop"), and any rework.
+- Before first power-up, with no battery and no car feed: D_TVS should read OL both ways in a meter's diode test (a bidirectional part has no polarity; a short means it failed or is bridged, a one-way reading means an SMCJ18A without the C was fitted), and `VIN_CAR` to `GND`, `SYS` to `GND` and `VBAT` to `GND` should show no short (the capacitors make a resistance reading creep up; that is normal). The clamp itself (breakdown 20.0–22.1 V, 1 mA) can be checked off the board with a bench supply at 30 V through 10 kΩ.
+- **Do not short or bypass R_CHG.** It is the only charge-current limit, not a surge part: with it shorted a battery at 11 V on a 14 V feed sees a few milliohms and F_CHG opens (or an unlimited adapter pushes tens of amps). A current-limited bench supply set to about 14.0 V and 1 A can stand in for it; the board is not for mains adapters (`requirements.md`).
+- Next: the blade fuses and the probes (not recorded as bought); fit R_CHG when it arrives (2026-12-10); the pin-1 and polarity checks and power-up without a battery; firmware; the bench plan below.
 - Not started: firmware, bench tests.
 
 ## Next board revision
@@ -130,8 +133,8 @@ From 2026-11-14 the work is in KiCad (`kicad/README.md`): hand finishing by the 
 
 ## Open items
 
-1. Footprints in Flux (next step 3). Part properties were done 2026-11-14.
-2. Live prices for the DigiKey Canada lines at order time. The PCB and assembly quote is in the status above (2026-11-14).
+1. Results of the checks on the first assembled board (pin-1 marks, D_5V and D_RED polarity, footprints against the parts in hand, the 3557-2 pad pairing), to be recorded here and in `kicad/README.md`.
+2. The price checkpoint still rests on the JLCPCB quote (C$112.63 before shipping, express shipping quoted at C$44.24). Record the invoice, tax and duty when known; the DigiKey order (C$175.61 with GST) and the R_CHG stand-in (about $18 for 20) are actual.
 3. CJ 2N7002 temperature rating; the effective capacitance of the 1206 X5R parts on the buck (`netlist.md`).
 4. GPIO19 glitch at boot (bench); ESP32-C6 tolerance for the sense dividers' injected current.
 5. ESPHome: a "last gasp" report before releasing `HOLD` (no LiPo backup; owner's decision 2026-11-14); the hold-up timer as an adjustable, stored setting (0 = no timeout, otherwise 1 min or more); the soft-cutoff voltages per temperature (`architecture.md`, power control); Wi-Fi/MQTT (as carNet does) or BLE. ESPHome's BLE server support needs checking before relying on it.

@@ -213,8 +213,8 @@ Differences between the captured schematic and this document, to settle before l
 1. **Packages:** done 2026-11-14 from the LCSC part table (0603 / 0805 / 1206 / 2512). Only R_CHG is left: it is still a generic 0603 symbol and needs the axial AC10 footprint.
 2. ~~J_TEMP~~ done 2026-11-14: KF301-5.0-3P footprint; order the Phoenix MKDS 1,5/3 (1715035, −40 °C) for it.
 3. **Q_HOLD:** the library symbol BSS84LT1G numbers drain as pin 2 and source as pin 3, but the onsemi datasheet (SOT-23 case 318, style 21) gives gate 1, source 2, drain 3 **[DS onsemi BSS84LT1/D, read 2026-11-14]**. As wired by name, the body diode would hold `EN_SRC` at `SYS` permanently and break the timer and the latch-off. **To fix before layout:** wire symbol pin 2 (named D) to `SYS` and pin 3 (named S) to `EN_SRC`. The 2N7002s (G 1, S 2, D 3) and Q_OUT (G 1, D 2, S 3) match their packages.
-4. ~~D_TVS~~ done 2026-11-14: Diodes SMCJ18CAQ-13-F.
-5. **L1** shows 8.2 µH and SRP6540-8R2M but carries the 4.7 µH part's LCSC number (C1329351); the 8.2 µH part is C2041807.
+4. ~~D_TVS~~ done 2026-11-14 (Flux: Diodes SMCJ18CAQ-13-F). Bought 2026-11-30 as the non-Q Diodes SMCJ18CA-13-F (DigiKey SMCJ18CA-FDICT-ND), the part in `datasheets/smcj.txt`; the KiCad schematic carries `SMCJ18CA`. Bidirectional, so it has no polarity and no orientation to get wrong.
+5. ~~L1~~ done: the KiCad schematic has no LCSC number on L1 (it is a hand-soldered DigiKey part, Bourns SRP6540-8R2M, `Fit` = `DK`). The Flux capture carried the 4.7 µH part's number (C1329351).
 6. ~~F_BAT~~ done 2026-11-14: 10 A.
 6a. ~~D_5V~~ done 2026-11-14: B5819W (SOD-123, LCSC C64885).
 6b. **J_CAR, J_SLA** are XY301V symbols; v3.1 uses the Phoenix MKDS 1,5/2 (same 5.0 mm pitch; check the footprint).

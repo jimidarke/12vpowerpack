@@ -79,15 +79,16 @@ Close the board in KiCad before running anything that writes it. Output paths ou
 
 `gen_sch.py` refuses to write a schematic if a row in `netlist.md` cannot be read, if a pin number and pin name in the table disagree with the KiCad symbol, or if any pin is left without a net or an explicit "open". `check_sch.py` exits non-zero unless every pin matches.
 
-## State on 2026-11-14
+## State on 2026-12-01
 
 - Schematic: 77 parts plus TP1–TP8, H1–H4 and six PWR_FLAGs; 41 nets. ERC clean; netlist matches `netlist.md` pin for pin. Cross-checked net by net against the Flux schematic: identical except that Flux leaves Q_OR2's gate unconnected (see `../flux-log.md`).
 - Board: 100 × 70 mm, 2 layers, 4 × M3 at (4, 4), (96, 4), (4, 66), (96, 66), every part placed, first routing pass and the review fixes done (380 track segments, 92 vias, 15 zones, 3 fiducials), silkscreen pass done (reference labels 0.8 mm, 35 labels from `silk_pcb.py`, one of them on the back). DRC: 0 unconnected, 0 shorts, 0 clearance errors, 0 parity errors, 0 courtyard overlaps; 13 "silkscreen clipped by board edge" warnings, all from connector outlines that are meant to reach the edge (J_USBA's shell, and the pin-1 arrows of the three terminal blocks).
+- Build: the JLCPCB boards (rev 1, files from `gen/fab_jlc.py` at v0.9.0) arrived 2026-11-24. The owner soldered every component of the first board on 2026-12-01 except R_CHG (a stand-in 3 Ω cement resistor arrives 2026-12-10; the AC10 footprint and `3R3` value stay). The board file has not changed since 2026-11-14; the schematic changed only in its part fields (2026-11-30) and its sheet layout (2026-12-01), with the same nets and symbol UUIDs. The checks below are still open; record what the first board shows.
 
 ## To check on the laptop
 
 1. **Terminal blocks:** J_CAR, J_SLA and J_TEMP are turned 180° so the wire entries face the top edge (seen in a `kicad-cli pcb render`). Pin 1 is now on the right: J_CAR + right, GND left; J_TEMP GND right, DQ middle, 3V3 left. The silkscreen polarity marks under them (`- CAR +`, `- BATT +`, `3V3 DQ GND`) follow these pad nets. Confirm in the 3D viewer, and with a meter on the first board, before trusting the marks.
-2. **Footprints drawn from datasheets** (no vendor file): AC10 (52 mm pitch, 1.2 mm holes for 0.8 mm leads), SRP6540 (pads 2.0 × 3.7 mm at ±2.7 mm, read from Bourns' recommended layout), XIAO sockets (rows 15.24 mm apart). Compare with the parts in hand before ordering.
+2. **Footprints drawn from datasheets** (no vendor file): AC10 (52 mm pitch, 1.2 mm holes for 0.8 mm leads), SRP6540 (pads 2.0 × 3.7 mm at ±2.7 mm, read from Bourns' recommended layout), XIAO sockets (rows 15.24 mm apart). Compare with the parts in hand: the first board is assembled, so note here which footprints did not fit.
 3. **3557-2 holes** are 1.8 mm (from the LCSC footprint); Keystone recommends 1.60 mm. Check against the holder's legs.
 4. **J_USBA** overhangs the bottom edge by 4.2 mm, as the generator placed it. Check against the Würth drawing and the case wall whether the shell should stick out that far.
 5. **Routing fixes from the review (done 2026-11-14, by script):** `TEMP_DQ` runs on the top layer for its first 13 mm from J_TEMP pin 2 (it used to seal the bottom GND plane's strip above J_TEMP, the only wide way to J_CAR pin 2); D_TVS pin 2 has a copper patch and 5 vias; C_IN5 and C_HF5 have 3 GND vias each, C_O1–C_O4 two each. A sheet-resistance solve of the bottom plane at 7 A from J_CAR pin 2 gives 2.8 mΩ and a peak of 2.9 A/mm away from the pins (was 4.6 mΩ and 4.8 A/mm). Look these over in KiCad; move the `TEMP_DQ` via further along its track if a later layout frees the top layer there.
