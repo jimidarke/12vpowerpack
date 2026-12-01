@@ -106,6 +106,12 @@ Options looked at and not taken:
 - Next: R_CHG from Mouser, the blade fuses and the probes; firmware; the bench plan below when the parts are in.
 - Not started: firmware, bench tests.
 
+## Next board revision
+
+Changes to carry into the next PCB spin. Rev 1 is built as ordered.
+
+1. **GPS header** (owner's request 2026-12-01). The XIAO now does all of carNet's work: GPS, the keys-left tag scan and OBD over Bluetooth, so carNet's separate ESP32-S3 is dropped (owner's decision 2026-12-01). Expose the XIAO's free UART as a header for a GPS module: D7 (GPIO17, RX: GPS TX in), D6 (GPIO16, TX: optional, for configuring the module), `3V3` and `GND`. Use a connector rated −40 °C, like J_TEMP (the Phoenix MKDS 1,5 family; not JST-XH, which is −25 °C). On rev 1 the module's wires are soldered onto the XIAO socket pins.
+
 ## Next steps
 
 From 2026-11-14 the work is in KiCad (`kicad/README.md`): hand finishing by the owner on the laptop, then DRC and the JLCPCB files (Gerbers, BOM and pick-and-place filtered on the `Fit` field) generated here with `kicad-cli`. The Flux steps below are history.

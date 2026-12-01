@@ -1,4 +1,7 @@
-0.9.1
+0.9.2
+
+## 0.9.2
+- `plan.md`: new "Next board revision" section. First item, the GPS header (owner's request 2026-12-01): the XIAO takes over carNet's GPS, tag scan and OBD work, so the next spin exposes its free UART (D7 GPIO17 RX, D6 GPIO16 TX, `3V3`, `GND`) on a −40 °C connector (Phoenix MKDS 1,5 family). Rev 1 is built as ordered
 
 ## 0.9.1
 - Hand-soldered parts ordered from DigiKey Canada (2026-11-30, C$175.61 with GST): `netlist.md` moves the SMT parts first planned for LCSC into the DigiKey table, with the parts bought (Bourns CRF2512 shunts, onsemi MMSZ5242B Zeners, MCC BAT46W, Kingbright APT1608SGC, Yageo resistors), DigiKey numbers, prices and spares. Terminal blocks and XIAO headers come from the owner's stock. Schematic regenerated: those 13 parts now carry `Fit` = `DK` and the new MPNs (ERC clean, netlist matches). The board's fields update with "Update PCB from Schematic". Datasheet extracts added for the four new parts; `plan.md` status and the board photo `pcb.jpg`
