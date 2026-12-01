@@ -9,8 +9,11 @@
    gen_sch.py writes from netlist.md. Pins marked 'open' must be on no net (or a one-pin
    unconnected net).
 Exit status 0 only when the netlist matches exactly.
+
+Runs with the Linux kicad-cli if it is on PATH, otherwise with the Windows KiCad 10
+binary from WSL. Paths given to kicad-cli are relative to kicad/, so both work.
 """
-import json, os, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sexpr
@@ -22,22 +25,35 @@ SCH = os.path.join(KICAD, "powerpack.kicad_sch")
 OUT = os.path.join(KICAD, "out")
 
 
+WIN_CLI = "/mnt/c/Program Files/KiCad/10.0/bin/kicad-cli.exe"
+
+
+def cli():
+    if shutil.which("kicad-cli"):
+        return "kicad-cli"
+    if os.path.exists(WIN_CLI):
+        return WIN_CLI
+    raise SystemExit("no kicad-cli found (Linux or Windows KiCad 10)")
+
+
 def run(*args):
-    r = subprocess.run(args, capture_output=True, text=True)
+    """kicad-cli with paths relative to kicad/."""
+    r = subprocess.run([cli(), *args], cwd=KICAD, capture_output=True, text=True)
     if r.returncode not in (0, 5):  # 5: ERC found violations (--exit-code-violations)
         print(r.stdout, r.stderr)
-        raise SystemExit(f"failed: {' '.join(args)}")
+        raise SystemExit(f"failed: kicad-cli {' '.join(args)}")
     return r
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    sch = os.path.basename(SCH)
     if "--no-upgrade" not in sys.argv:
-        run("kicad-cli", "sch", "upgrade", "--force", SCH)
+        run("sch", "upgrade", "--force", sch)
     erc = os.path.join(OUT, "erc.rpt")
-    run("kicad-cli", "sch", "erc", "--severity-all", "-o", erc, SCH)
+    run("sch", "erc", "--severity-all", "-o", "out/erc.rpt", sch)
     net = os.path.join(OUT, "powerpack.net")
-    run("kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr", "-o", net, SCH)
+    run("sch", "export", "netlist", "--format", "kicadsexpr", "-o", "out/powerpack.net", sch)
 
     tree = sexpr.parse(open(net, encoding="utf-8").read())
     got = {}  # (ref, pin) -> net

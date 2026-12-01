@@ -4,7 +4,8 @@
 
 netlist.md is the source. Every pin gets a short wire and a net label (no drawn wires between
 parts), so the schematic is exactly the table. UUIDs are derived from the designators, so a
-regenerated schematic keeps its link to the board.
+regenerated schematic keeps its link to the board. Where the parts sit is set by GROUPS and
+COLUMNS below: one box per module, and in it the parts that work together in a captioned frame.
 
 Run kicad/gen/check_sch.py afterwards: it upgrades the file to the native KiCad 10 format,
 runs ERC and compares KiCad's netlist with netlist.md pin by pin.
@@ -20,7 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KICAD = os.path.normpath(os.path.join(HERE, ".."))
 REPO = os.path.normpath(os.path.join(KICAD, ".."))
 STOCK = "/usr/share/kicad/symbols"
-if not os.path.isdir(STOCK):  # Windows KiCad run from WSL: the libraries sit beside the interpreter
+if not os.path.isdir(STOCK):  # WSL's python3 on the laptop: the Windows KiCad's libraries
+    STOCK = "/mnt/c/Program Files/KiCad/10.0/share/kicad/symbols"
+if not os.path.isdir(STOCK):  # Windows KiCad's python: the libraries sit beside the interpreter
     STOCK = os.path.normpath(os.path.join(os.path.dirname(sys.executable), "..", "share", "kicad", "symbols"))
 PROJECT = "powerpack"
 G = 1.27  # schematic grid
@@ -76,6 +79,48 @@ MOUNTING = ["H1", "H2", "H3", "H4"]
 # Nets fed only by connectors, the inductor or a diode: ERC needs a PWR_FLAG to accept that
 # their power-input pins are driven.
 PWR_FLAGS = ["GND", "VIN_CAR", "VBAT", "LOAD", "5V", "XIAO_5V"]
+
+# ------------------------------------------------------------------------------------------
+# Sheet layout. The module boxes stand in three columns, left to right along the power flow: the
+# two sources and the current monitors between them and LOAD, then the two outputs, then control.
+# Inside a box, each row holds groups of
+# parts that work together (an IC with its capacitors, a divider, a gate network), drawn left to
+# right in a dotted frame under a caption. Module 0 (mounting holes, power flags) is built in
+# layout(). A part of netlist.md missing here is drawn in a last "not grouped" row of its module
+# with a warning, so add new parts to a group.
+# ------------------------------------------------------------------------------------------
+COLUMNS = [[1, 2, 3], [7, 5, 4, 0], [8, 6]]
+GROUPS = {
+    1: [[("Car feed, fuse, surge clamp", ["J_CAR", "F_IN", "D_TVS", "C_VIN"])],
+        [("Ideal diode: VIN_CAR to SYS_IN", ["U_OR1", "C_OR1", "Q_OR1", "C_SYSIN"])]],
+    2: [[("Battery feed and fuse", ["J_SLA", "F_BAT"]),
+         ("SYS bulk", ["C_SYS1", "C_SYS2"])],
+        [("Ideal diode: VBAT to SYS", ["U_OR2", "C_OR2", "Q_OR2"])],
+        [("Charge limit: SYS to VBAT", ["F_CHG", "R_CHG"])]],
+    3: [[("Input current, INA226 at 0x40", ["R_SNS_IN", "U_MON_IN", "C_MON1"])],
+        [("Output current, INA226 at 0x41", ["R_SNS_OUT", "U_MON_OUT", "C_MON2"])]],
+    4: [[("USB-A, D+ and D- shorted (BC1.2)", ["J_USBA", "C_USB"])]],
+    5: [[("Input capacitors", ["C_IN5", "C_HF5"]),
+         ("Regulator", ["U_5V", "C_VCC", "C_BOOT"])],
+        [("Output filter", ["L1", "C_O1", "C_O2", "C_O3", "C_O4"]),
+         ("Feedback, 5 V", ["R_FBT", "R_FBB"])]],
+    6: [[("XIAO ESP32-C6 and its supply", ["D_5V", "C_X5", "J_XIAO", "C_X3"])],
+        [("I2C pull-ups", ["R_SDA", "R_SCL"]),
+         ("Temperature probe (DS18B20)", ["J_TEMP", "R_DQ"])],
+        [("Car voltage sense", ["R_VC1", "R_VC2", "C_VC"])],
+        [("Battery voltage sense", ["R_VB1", "R_VB2", "C_VB"])],
+        [("Status LEDs", ["R_LG", "D_GRN", "R_LR", "D_RED"])],
+        [("Test points", ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8"])]],
+    7: [[("High-side switch, gate clamp", ["Q_OUT", "R_OG1", "C_OG", "D_ZO"]),
+         ("Gate driver", ["R_OG2", "Q_OUTDRV"])],
+        [("Enable: 5 V PG, firmware off", ["R_PG", "D_OEN"]),
+         ("Output fuse and jack", ["F_OUT", "J_12V", "C_12V"])]],
+    8: [[("Ignition feed", ["D_IGN"]),
+         ("Hold bypass (open)", ["JP_HOLD"]),
+         ("Enable divider, low-voltage cutoff", ["R_EN1", "R_EN2", "C_EN"])],
+        [("Hold-up switch", ["Q_HOLD", "R_HG1", "D_ZH", "R_HG2"]),
+         ("Hold driver", ["Q_HOLDDRV", "R_HOLD"])]],
+}
 
 # Words in the Connect column that name a pin by function.
 ALIASES = {
@@ -440,83 +485,139 @@ def build():
     return modules, parts, expected
 
 
+def part_extent(p):
+    """Set p['rot']; return (left, right, up, down) from the symbol origin: the room the symbol,
+    its pin labels and its reference and value text need, on the 2.54 mm grid."""
+    pins = p["pins"]
+    rot = 0
+    if len(pins) == 2 and all(int(pp[4]) in (90, 270) for pp in pins):
+        rot = 90  # two-pin symbols drawn vertically (R, C, L, fuse) lie horizontal
+    p["rot"] = rot
+    bx1, by1, bx2, by2 = sym_bbox(p["sym"])
+    pts = [xform(bx1, by1, rot), xform(bx2, by2, rot), xform(bx1, by2, rot), xform(bx2, by1, rot)]
+    minx, maxx = min(q[0] for q in pts), max(q[0] for q in pts)
+    miny, maxy = min(q[1] for q in pts), max(q[1] for q in pts)
+    ext = {"l": 0.0, "r": 0.0, "u": 0.0, "d": 0.0}  # room for the pin labels
+    seen = set()
+    for num, name, px, py, ang, hidden in pins:
+        if hidden:
+            continue
+        sx, sy = xform(px, py, rot)
+        if (sx, sy) in seen:
+            continue
+        seen.add((sx, sy))
+        dx, dy = pin_dir(ang, rot)
+        net = p["nets"].get(num)
+        w = 2.54 + (text_w(net) if net else 1.0)
+        if dx < 0:
+            ext["l"] = max(ext["l"], w - sx)
+        elif dx > 0:
+            ext["r"] = max(ext["r"], sx + w)
+        elif dy < 0:
+            ext["u"] = max(ext["u"], w - sy)
+        else:
+            ext["d"] = max(ext["d"], sy + w)
+    return (up_grid(max(-minx, ext["l"]) + 2.0), up_grid(max(maxx, ext["r"]) + 2.0),
+            up_grid(max(-miny, ext["u"]) + 4.5),   # reference text above
+            up_grid(max(maxy, ext["d"]) + 4.5))    # value text below
+
+
+TITLE_H = 10.16   # module title above the first row
+CAPTION_H = 5.08  # group caption above the group's parts
+GROUP_GAP = 5.08  # between the groups of a row
+ROW_GAP = 2.54    # between rows
+COL_GAP = 10.16   # between columns of module boxes
+BOX_GAP = 7.62    # between module boxes in a column
+
+
+def module_groups(modules, parts):
+    """GROUPS checked against the parts, with module 0 and a 'not grouped' row added."""
+    by_ref = {p["ref"]: p for p in parts}
+    groups = {m: [list(row) for row in rows] for m, rows in GROUPS.items()}
+    groups[0] = [[("Mounting holes", list(MOUNTING)),
+                  ("Power flags", [p["ref"] for p in parts if p["ref"].startswith("#FLG")])]]
+    mods = sorted({n for n, _, _ in modules} | {0})
+    errors = []
+    if sorted(m for col in COLUMNS for m in col) != mods:
+        errors.append(f"COLUMNS must name each module once: {mods}")
+    listed = []
+    for mnum, rows in sorted(groups.items()):
+        for row in rows:
+            for cap, refs in row:
+                for r in refs:
+                    listed.append(r)
+                    if r not in by_ref:
+                        errors.append(f"GROUPS module {mnum}, {cap!r}: {r} is not in netlist.md")
+                    elif by_ref[r]["module"] != mnum:
+                        errors.append(f"GROUPS puts {r} in module {mnum}; netlist.md has it in "
+                                      f"module {by_ref[r]['module']}")
+    dup = sorted({r for r in listed if listed.count(r) > 1})
+    if dup:
+        errors.append(f"GROUPS names these twice: {dup}")
+    if errors:
+        print("the sheet layout (GROUPS, COLUMNS in gen_sch.py) does not fit netlist.md:")
+        for e in errors:
+            print("  -", e)
+        sys.exit(1)
+    for mnum in mods:
+        missing = [p["ref"] for p in parts if p["module"] == mnum and p["ref"] not in listed]
+        if missing:
+            print(f"warning: module {mnum}: {', '.join(missing)} not in GROUPS in gen_sch.py; "
+                  "drawn in a 'not grouped' row")
+            groups.setdefault(mnum, []).append([("Not grouped: add to GROUPS in gen_sch.py", missing)])
+    return groups
+
+
 def layout(modules, parts):
-    """Place each part in its module's box; boxes flow in columns across the sheet."""
+    """Place the parts group by group in their module box, and the boxes in COLUMNS.
+
+    Returns the module frames [(module, title, origin, (w, h), group frames)], where a group frame
+    is (caption, x1, y1, x2, y2) relative to the module origin, and the sheet size."""
     titles = {n: t for n, t, _ in modules}
     titles[0] = "Mounting holes and power flags"
-    order = [n for n, _, _ in modules] + [0]
-    col_w = 150.0
-    boxes = {}
-    for mnum in order:
-        mparts = [p for p in parts if p["module"] == mnum]
-        x, y, row_h = 0.0, 10.0, 0.0
-        for p in mparts:
-            pins = p["pins"]
-            rot = 0
-            if len(pins) == 2 and all(int(pp[4]) in (90, 270) for pp in pins):
-                rot = 90  # two-pin symbols drawn vertically (R, C, L, fuse) lie horizontal
-            p["rot"] = rot
-            bx1, by1, bx2, by2 = sym_bbox(p["sym"])
-            pts = [xform(bx1, by1, rot), xform(bx2, by2, rot), xform(bx1, by2, rot), xform(bx2, by1, rot)]
-            minx, maxx = min(q[0] for q in pts), max(q[0] for q in pts)
-            miny, maxy = min(q[1] for q in pts), max(q[1] for q in pts)
-            # room for labels
-            ext = {"l": 0.0, "r": 0.0, "u": 0.0, "d": 0.0}
-            seen = set()
-            for num, name, px, py, ang, hidden in pins:
-                if hidden:
-                    continue
-                sx, sy = xform(px, py, rot)
-                if (sx, sy) in seen:
-                    continue
-                seen.add((sx, sy))
-                dx, dy = pin_dir(ang, rot)
-                net = p["nets"].get(num)
-                w = 2.54 + (text_w(net) if net else 1.0)
-                if dx < 0:
-                    ext["l"] = max(ext["l"], w - sx)
-                elif dx > 0:
-                    ext["r"] = max(ext["r"], sx + w)
-                elif dy < 0:
-                    ext["u"] = max(ext["u"], w - sy)
-                else:
-                    ext["d"] = max(ext["d"], sy + w)
-            left = up_grid(max(-minx, ext["l"]) + 2.0)
-            right = up_grid(max(maxx, ext["r"]) + 2.0)
-            up = up_grid(max(-miny, ext["u"]) + 4.5)   # reference text above
-            down = up_grid(max(maxy, ext["d"]) + 4.5)  # value text below
-            w, h = left + right, up + down
-            if x > 0 and x + w > col_w:
-                x, y = 0.0, y + row_h
-                row_h = 0.0
-            p["local"] = (x + left, y + up)
-            p["fields"] = (up, down)
-            x += w
-            row_h = max(row_h, h)
-        boxes[mnum] = (col_w, up_grid(y + row_h + 4.0))
-    # flow boxes into columns of a fixed height
-    page_h_target = 360.0
-    cols, cur, cur_h = [], [], 0.0
-    for mnum in order:
-        h = boxes[mnum][1]
-        if cur and cur_h + h > page_h_target:
-            cols.append(cur); cur, cur_h = [], 0.0
-        cur.append(mnum); cur_h += h + 8.0
-    cols.append(cur)
-    origin = {}
+    by_ref = {p["ref"]: p for p in parts}
+    groups = module_groups(modules, parts)
+    boxes, gframes = {}, {}
+    for mnum, rows in groups.items():
+        y, width, frames = TITLE_H, 0.0, []
+        for row in rows:
+            ext = {r: part_extent(by_ref[r]) for _, refs in row for r in refs}
+            up = max(e[2] for e in ext.values())    # one centre line for the whole row
+            down = max(e[3] for e in ext.values())
+            top = y + CAPTION_H
+            x = 0.0
+            for cap, refs in row:
+                gx = x
+                for r in refs:
+                    left, right, pu, pd = ext[r]
+                    by_ref[r]["local"] = (x + left, top + up)
+                    by_ref[r]["fields"] = (pu, pd)
+                    x += left + right
+                frames.append((cap, gx, y, x, top + up + down))
+                x += GROUP_GAP
+            width = max(width, x - GROUP_GAP)
+            y = top + up + down + ROW_GAP
+        boxes[mnum] = (width, y)
+        gframes[mnum] = frames
+    origin, sizes = {}, {}
     X0, Y0 = 15.24, 15.24
-    for ci, col in enumerate(cols):
+    x = X0
+    for col in COLUMNS:
+        col_w = up_grid(max(boxes[m][0] for m in col) + 2.54)  # one width per column
         y = Y0
         for mnum in col:
-            origin[mnum] = (X0 + ci * (col_w + 10.16), y)
-            y += boxes[mnum][1] + 7.62
-    width = X0 * 2 + len(cols) * (col_w + 10.16)
-    height = max(origin[m][1] + boxes[m][1] for m in order) + 30
+            origin[mnum] = (x, y)
+            sizes[mnum] = (col_w, up_grid(boxes[mnum][1] + 2.54))
+            y += sizes[mnum][1] + BOX_GAP
+        x += col_w + COL_GAP
+    width = x - COL_GAP + X0
+    height = max(origin[m][1] + sizes[m][1] for m in origin) + 30
     for p in parts:
         ox, oy = origin[p["module"]]
         lx, ly = p["local"]
         p["at"] = (snap(ox + lx), snap(oy + ly))
-    frames = [(m, titles[m], origin[m], boxes[m]) for m in order]
+    order = [m for col in COLUMNS for m in col]
+    frames = [(m, titles[m], origin[m], sizes[m], gframes[m]) for m in order]
     return frames, width, height
 
 
@@ -629,7 +730,7 @@ def main():
                                                   "Edit netlist.md, not this sheet.")],
             ["comment", 2, Q("Every pin carries a net label; labels with the same name are connected.")]],
            ["lib_symbols"] + [flat_symbol(l) for l in lib_ids]]
-    for mnum, title, (ox, oy), (bw, bh) in frames:
+    for mnum, title, (ox, oy), (bw, bh), groups in frames:
         sch.append(["rectangle", ["start", r4(ox - 2.54), r4(oy)], ["end", r4(ox + bw), r4(oy + bh)],
                     ["stroke", ["width", 0.3], ["type", "dash"]], ["fill", ["type", "none"]],
                     ["uuid", Q(uid(f"box/{mnum}"))]])
@@ -637,6 +738,13 @@ def main():
         sch.append(["text", Q(label), ["exclude_from_sim", "no"], ["at", r4(ox), r4(oy + 5.08), 0],
                     ["effects", ["font", ["size", 2.54, 2.54], ["thickness", 0.5], ["bold", "yes"]],
                      ["justify", "left", "bottom"]], ["uuid", Q(uid(f"title/{mnum}"))]])
+        for k, (cap, x1, y1, x2, y2) in enumerate(groups):
+            sch.append(["rectangle", ["start", r4(ox + x1), r4(oy + y1)], ["end", r4(ox + x2), r4(oy + y2)],
+                        ["stroke", ["width", 0.15], ["type", "dot"], ["color", 110, 110, 110, 1]],
+                        ["fill", ["type", "none"]], ["uuid", Q(uid(f"group/{mnum}/{k}"))]])
+            sch.append(["text", Q(cap), ["exclude_from_sim", "no"], ["at", r4(ox + x1 + 1.27), r4(oy + y1 + 3.81), 0],
+                        ["effects", ["font", ["size", 1.524, 1.524], ["italic", "yes"]],
+                         ["justify", "left", "bottom"]], ["uuid", Q(uid(f"caption/{mnum}/{k}"))]])
     for p in parts:
         sch.extend(wiring(p))
     for p in parts:

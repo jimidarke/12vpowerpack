@@ -6,7 +6,7 @@ KiCad 10 project for the board: `powerpack.kicad_pro`. Open it in KiCad 10.0.x; 
 
 | File | Who edits it | What it is |
 |---|---|---|
-| `powerpack.kicad_sch` | generated: `gen/gen_sch.py` | Schematic, one A2 sheet, one dashed box per module. Every pin carries a net label; there are no wires between parts. **Edit `../netlist.md`, not this file.** |
+| `powerpack.kicad_sch` | generated: `gen/gen_sch.py` | Schematic, one A2 sheet, one dashed box per module, in three columns along the power flow (sources and current monitors, outputs, control). Inside a box, the parts that work together (an IC with its capacitors, a divider, a gate network) sit in a dotted frame with a caption; the `GROUPS` and `COLUMNS` tables in `gen_sch.py` set this. Every pin carries a net label; there are no wires between parts. **Edit `../netlist.md`, not this file.** A new part in `netlist.md` also goes into a group in `GROUPS`; until it does, it is drawn in a "not grouped" row and `gen_sch.py` warns. |
 | `powerpack.kicad_pcb` | the owner, in KiCad | Board. Written once by `gen/gen_pcb.py`, then re-placed on 2026-11-14 by `gen/place_pcb.py` at the owner's request (100 × 70 mm, parts spread out, every label in a clear spot). First routing pass and silkscreen pass (`gen/silk_pcb.py`) on 2026-11-14. Edited by hand from here on, except the silkscreen labels, which come from `silk_pcb.py`; `place_pcb.py` refuses to run once the board has tracks. |
 | `powerpack.kicad_pro` | KiCad, plus `gen_pcb.py` once | Project settings, net classes (`Power`: 1.5 mm tracks and 0.8/0.4 mm vias on the power path and GND; `Default`: 0.25 mm; both 0.13 mm clearance, the pours 0.3 mm) and JLCPCB minimums. |
 | `sym-lib-table`, `fp-lib-table` | fixed | Add the project library `pwrpack` with `${KIPRJMOD}` paths, so it works on Windows and Linux. |
@@ -67,6 +67,8 @@ The laptop's WSL has no Linux KiCad. The Windows KiCad 10 binaries run from WSL 
 
 ```
 K="/mnt/c/Program Files/KiCad/10.0/bin"
+python3 kicad/gen/gen_sch.py      # reads the stock symbols from the Windows KiCad
+python3 kicad/gen/check_sch.py    # runs the Windows kicad-cli
 "$K/python.exe" kicad/gen/place_pcb.py --dry-run
 "$K/python.exe" kicad/gen/silk_pcb.py --dry-run
 "$K/kicad-cli.exe" pcb drc --schematic-parity --severity-all -o kicad/out/drc.rpt kicad/powerpack.kicad_pcb

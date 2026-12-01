@@ -1,4 +1,8 @@
-0.9.2
+0.9.3
+
+## 0.9.3
+- Schematic layout (owner's request 2026-12-01): the parts are grouped by function instead of in `netlist.md` row order. `gen_sch.py` has a `GROUPS` table: inside each module box, the parts that work together (an IC with its capacitors, a divider, a gate network) sit in a dotted frame with a caption, one centre line per row. `COLUMNS` places the boxes along the power flow: car input, battery and current monitors; 12 V output, 5 V buck, USB-A, mounting holes; enable and hold, controller. Still one A2 sheet with net labels; symbol UUIDs and fields unchanged, so the board keeps its links. ERC clean, netlist matches `netlist.md`. A part missing from `GROUPS` is drawn in a "not grouped" row with a warning
+- `gen_sch.py` and `check_sch.py` run with WSL's `python3` on the laptop (Windows KiCad's symbols and `kicad-cli`)
 
 ## 0.9.2
 - `plan.md`: new "Next board revision" section. First item, the GPS header (owner's request 2026-12-01): the XIAO takes over carNet's GPS, tag scan and OBD work, so the next spin exposes its free UART (D7 GPIO17 RX, D6 GPIO16 TX, `3V3`, `GND`) on a −40 °C connector (Phoenix MKDS 1,5 family). Rev 1 is built as ordered
