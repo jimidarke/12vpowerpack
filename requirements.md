@@ -37,7 +37,7 @@ One build. No lithium variant, no charger IC, no USB-C PD input, no 12 V convert
 - Socketed Seeed XIAO ESP32-C6 running ESPHome; Wi-Fi/MQTT to Home Assistant as carNet does, or BLE.
 - Reads car-feed voltage (ignition), battery voltage and battery temperature (probe on the battery). Can switch the 12 V output off.
 - Two current monitors (INA226, no more): power in from the car feed, and power out to the loads (12 V output plus the 5 V rail). Battery current is the difference.
-- Two status LEDs, red and green, each on its own ESP32 pin. What they show is a firmware choice (for example green blinking on battery, red flashing when the battery is low).
+- Two status LEDs, red and green, each on its own ESP32 pin, plus the ESP32 module's own yellow LED. What they show is a firmware choice: green the power state, yellow cautions (such as battery low), red faults; the codes are in `led_status.md`.
 - No display.
 
 ## Safety

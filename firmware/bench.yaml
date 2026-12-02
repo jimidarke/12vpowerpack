@@ -24,6 +24,7 @@
 
 substitutions:
   cycle_period: 30s
+  ant_external: "false"  # "true" selects the U.FL connector
 
 esphome:
   name: powerpack-bench
@@ -34,12 +35,20 @@ esphome:
       then:
         - output.turn_on: out_off_pin   # 12 V output enabled
         - output.turn_on: hold_pin      # hold the board on, as the product does
+        - if:
+            condition:
+              lambda: 'return ${ant_external};'
+            then:
+              - output.turn_on: rf_ant_select   # U.FL antenna
     - priority: -100
       then:
         - lambda: |-
-            for (int g : {18, 19, 20, 21}) bench::enable_readback(g);
-            ESP_LOGI("bench", "powerpack bench firmware up; first cycle in 5 s");
-        - delay: 5s
+            for (int g : {14, 18, 19, 20, 21}) bench::enable_readback(g);
+            ESP_LOGI("bench", "powerpack bench firmware up; first cycle once MQTT connects (20 s at most)");
+        - wait_until:
+            condition:
+              mqtt.connected:
+            timeout: 20s
         - script.execute: bench_cycle
 
 esp32:
@@ -47,6 +56,31 @@ esp32:
   variant: esp32c6
   framework:
     type: esp-idf
+
+# Wi-Fi and MQTT: the network baseline. Credentials in secrets.yaml (not in
+# git): wifi_ssid, wifi_password. The broker takes anonymous clients. Every
+# sensor publishes under powerpack-bench/, and each cycle's summary goes to
+# powerpack-bench/bench/report.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s   # a bench without Wi-Fi must not reboot-loop
+  # From the RF matrix (rf-results/2026-12-01-office.jsonl): power save off
+  # cuts ping from ~106 ms to ~6 ms at the same RSSI, and full transmit power
+  # matters (8.5 dBm lost 9 % of pings; with the U.FL antenna it never joined).
+  power_save_mode: NONE
+  output_power: 20dB
+
+mqtt:
+  id: mqtt_client
+  broker: 192.168.1.40
+  port: 1883
+  topic_prefix: powerpack-bench
+  discovery: false
+  reboot_timeout: 0s
+  log_topic:
+    topic: powerpack-bench/log
+    level: INFO
 
 logger:
   hardware_uart: USB_SERIAL_JTAG
@@ -88,6 +122,17 @@ one_wire:
         pullup: false
 
 output:
+  # XIAO ESP32-C6 RF switch (on the module, not this board): GPIO3 low powers
+  # the switch; GPIO14 low selects the built-in ceramic antenna, high the U.FL
+  # connector (Seeed wiki); set by ant_external. On 2026-12-01 the bench
+  # XIAO's 3 dBi U.FL antenna read about -82 dBm against -70 dBm for the
+  # built-in one, so the built-in is the default. GPIO outputs start low.
+  - platform: gpio
+    id: rf_switch_en
+    pin: GPIO3
+  - platform: gpio
+    id: rf_ant_select
+    pin: GPIO14
   - platform: gpio
     id: led_g
     pin: GPIO18
@@ -374,9 +419,35 @@ script:
             - lambda: |-
                 bench::info("HOLD D8", "release skipped: on battery with no car feed, releasing HOLD would switch the board off");
 
+      # ------------------------------------------------------------- 8. network
+      - lambda: |-
+          ESP_LOGI("bench", "-- 8. Wi-Fi and MQTT");
+          auto *w = wifi::global_wifi_component;
+          if (w->is_connected()) {
+            char ssid[wifi::SSID_BUFFER_SIZE];
+            char ip[network::IP_ADDRESS_BUFFER_SIZE];
+            w->wifi_ssid_to(ssid);
+            w->get_ip_addresses()[0].str_to(ip);
+            int rssi = w->wifi_rssi();
+            std::string d = bench::fmt("%s, %s, channel %d, RSSI %d dBm, %s antenna", ssid, ip, (int) w->get_wifi_channel(), rssi,
+                                       bench::level(14) ? "U.FL" : "built-in");
+            if (rssi >= -75) bench::pass("Wi-Fi", d);
+            else bench::warn("Wi-Fi", d + " (weak: antenna, case or distance)");
+          } else {
+            bench::fail("Wi-Fi", "not connected (check secrets.yaml, the SSID is 2.4 GHz, RF switch GPIO3/GPIO14)");
+          }
+          if (id(mqtt_client).is_connected())
+            bench::pass("MQTT", "connected to 192.168.1.40:1883");
+          else
+            bench::fail("MQTT", "not connected to 192.168.1.40:1883");
+
       # ------------------------------------------------------------- summary
       - lambda: |-
           auto &t = bench::tally();
+          if (id(mqtt_client).is_connected())
+            id(mqtt_client).publish("powerpack-bench/bench/report",
+                bench::fmt("{\"cycle\":%u,\"pass\":%d,\"fail\":%d,\"warn\":%d,\"uptime_s\":%u}",
+                           (unsigned) id(cycle), t.pass, t.fail, t.warn, (unsigned) (millis() / 1000)));
           if (t.fail)
             ESP_LOGE("bench", "==================== CYCLE %u: %d PASS, %d FAIL, %d WARN ====================",
                      (unsigned) id(cycle), t.pass, t.fail, t.warn);

@@ -1,0 +1,22 @@
+# rftest.yaml plus continuous passive Bluetooth LE scanning, as the product
+# will run it (OBD over Bluetooth, the keys-left tag scan). Wi-Fi and BLE
+# share the one radio, so this measures the coexistence cost.
+# Set ble_interval and ble_window with -s; window = interval is 100 % scanning.
+
+substitutions:
+  ble: "on"
+  ble_interval: 320ms
+  ble_window: 30ms
+
+packages:
+  base: !include rftest.yaml
+
+esp32_ble_tracker:
+  scan_parameters:
+    interval: ${ble_interval}
+    window: ${ble_window}
+    active: false
+    continuous: true
+  on_ble_advertise:
+    - then:
+        - lambda: "id(adv) += 1;"

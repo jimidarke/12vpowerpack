@@ -1,4 +1,10 @@
-0.10.0
+0.11.0
+
+## 0.11.0
+- Product firmware, first version (2026-12-01): `firmware/powerpack.yaml` with the logic in `firmware/powerpack.h`, plain C++ tested on the host by `firmware/test/test_powerpack.cpp`. Ignition detect, the hold-up timer (Home Assistant number, kept in flash; 0 = no timer), the soft cutoff with temperature steps (warm step lowered to 11.65 V for 5 s by the owner after the battery test; it waits for the probe's first reading at start-up), the shutdown report on `powerpack/shutdown`, the "12 V output" switch with firmware switch-off on overvoltage and overload, MQTT with Home Assistant discovery, and the status LEDs.
+- `led_status.md`: the LED code table. Green = power state (G0–G5), the XIAO's yellow LED = cautions (Y1–Y5), red = faults (R0 solid critical, R1–R4 flash counts), with thresholds and actions. `architecture.md` (Status LEDs, Power control), `requirements.md` and `CLAUDE.md` point to it.
+- First power-up on a battery and load tests recorded in `plan.md`, log in `firmware/bench-results/`. Next-revision item 4: USB-A charge rate (a phone drew 0.53 A on the shorted D+/D−; options include the TPS2514A again).
+- Wi-Fi/Bluetooth link test (`firmware/rftest*.yaml`, `rf_matrix.sh`, `rf_collect.py`, `rf_summary.py`, results in `firmware/rf-results/`) and the bench firmware's network settings from it (built-in antenna, power save off, 20 dBm).
 
 ## 0.10.0
 - Bench firmware (2026-12-01): `firmware/` holds ESPHome configs, with ESPHome 2026.11.1 in the repo's `.venv/` (ignored). `hello.yaml` is the baseline (blinks the XIAO's own LED, logs over USB). `bench.yaml` with `bench.h` runs a test cycle every 30 s and logs PASS/FAIL per item: drive and read back every XIAO output pin, LED sequence, I2C pull-ups (internal pull-ups off), an I2C scan and the INA226 ID registers at 0x40 and 0x41, R_DQ against the internal pull-down, the DS18B20 (adopted on hot-plug), the sense voltages and power with cross-checks of SYS and LOAD, the 12 V output switched off for 1 s, and the HOLD release (only when it cannot switch the board off).
